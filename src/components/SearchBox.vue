@@ -28,11 +28,12 @@ const suggestLoading = ref(false)
 const activeIndex = ref(-1)
 let controller = null
 
-// 在搜索结果页时，输入框显示当前搜索的关键词
+// 在搜索结果页时，输入框显示当前搜索的关键词；离开搜索页后清空输入框
 watch(
-  () => route.query.q,
-  (q) => {
-    if (route.path === '/search') keyword.value = typeof q === 'string' ? q : ''
+  () => [route.path, route.query.q],
+  ([path, q]) => {
+    if (path === '/search') keyword.value = typeof q === 'string' ? q : ''
+    else if (!focused.value) keyword.value = ''
   },
   { immediate: true },
 )

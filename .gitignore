@@ -19,3 +19,6 @@ Thumbs.db
 
 # 本地环境变量（.env / .env.offline 是不含密钥的默认配置，可以提交）
 .env.*.local
+
+# 本地工具配置
+.claude/

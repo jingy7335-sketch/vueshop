@@ -14,7 +14,7 @@ const props = defineProps({
   showAll: { type: Boolean, default: true },
   allLabel: { type: String, default: '全部商品' },
   allCount: { type: Number, default: null },
-  collapsedCount: { type: Number, default: 8 },
+  collapsedCount: { type: Number, default: 6 },
   collapsible: { type: Boolean, default: true },
   loading: { type: Boolean, default: false },
 })
@@ -38,7 +38,7 @@ function select(slug) {
 </script>
 
 <template>
-  <div class="category-tabs" role="tablist" aria-label="商品分类">
+  <div class="category-tabs" role="group" aria-label="商品分类">
     <template v-if="loading && !categories.length">
       <span v-for="n in 6" :key="n" class="pill pill-skeleton" />
     </template>
@@ -47,10 +47,9 @@ function select(slug) {
       <button
         v-if="showAll"
         type="button"
-        role="tab"
         class="pill"
         :class="{ active: modelValue === '' }"
-        :aria-selected="modelValue === ''"
+        :aria-pressed="modelValue === ''"
         @click="select('')"
       >
         {{ allLabel }}
@@ -60,10 +59,9 @@ function select(slug) {
         v-for="c in visibleCategories"
         :key="c.slug"
         type="button"
-        role="tab"
         class="pill"
         :class="{ active: modelValue === c.slug }"
-        :aria-selected="modelValue === c.slug"
+        :aria-pressed="modelValue === c.slug"
         :title="c.enName || c.name"
         @click="select(c.slug)"
       >

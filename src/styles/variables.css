@@ -71,3 +71,9 @@
   --el-border-radius-base: var(--radius-md);
   --el-font-family: var(--font-family);
 }
+
+/* Element Plus 确认框圆角与内边距 */
+:root {
+  --el-messagebox-border-radius: 14px;
+  --el-messagebox-padding-primary: 20px;
+}

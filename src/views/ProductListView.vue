@@ -11,6 +11,7 @@ import { getProducts } from '@/api/product'
 import { useProducts } from '@/composables/useProducts'
 import { usePriceFilter } from '@/composables/usePriceFilter'
 import { getSortParams, normalizeSort } from '@/utils/sort'
+import { useViewRoute } from '@/composables/useViewRoute'
 import FilterBar from '@/components/FilterBar.vue'
 import ProductGrid from '@/components/ProductGrid.vue'
 import Pagination from '@/components/Pagination.vue'
@@ -20,9 +21,10 @@ const PAGE_SIZE = 12
 
 const route = useRoute()
 const router = useRouter()
+const viewRoute = useViewRoute()
 
-const page = computed(() => Math.max(1, Number.parseInt(route.query.page, 10) || 1))
-const sort = computed(() => normalizeSort(route.query.sort))
+const page = computed(() => Math.max(1, Number.parseInt(viewRoute.value.query.page, 10) || 1))
+const sort = computed(() => normalizeSort(viewRoute.value.query.sort))
 
 // 排序参数直接交给接口：GET /products?limit=12&skip=12&sortBy=price&order=asc
 const { products, total, loading, error, load, retry } = useProducts(
@@ -42,6 +44,14 @@ const {
 
 // 页码或排序变化 → 重新请求
 watch([page, sort], ([p]) => load(p), { immediate: true })
+
+// 页码超出范围（例如手动输入 ?page=99）：加载完拿到总数后，自动跳到最后一页
+watch(total, (t) => {
+  const last = Math.ceil(t / PAGE_SIZE)
+  if (t > 0 && page.value > last) {
+    router.replace({ query: { ...route.query, page: last > 1 ? last : undefined } })
+  }
+})
 
 function changePage(p) {
   router.push({ query: { ...route.query, page: p > 1 ? p : undefined } })

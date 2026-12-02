@@ -117,6 +117,8 @@ function goDetail(item) {
 
 /** ↑ ↓ 在联想列表中移动高亮，Esc 关闭 */
 function onKeydown(e) {
+  // 中文输入法正在组字（拼音还没上屏）时，↑ ↓ 回车是给输入法选候选词用的，不能拦截
+  if (e.isComposing || e.keyCode === 229) return
   if (!open.value || !suggestions.value.length) return
   const len = suggestions.value.length
   if (e.key === 'ArrowDown') {

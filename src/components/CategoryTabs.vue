@@ -17,8 +17,9 @@ const props = defineProps({
   collapsedCount: { type: Number, default: 6 },
   collapsible: { type: Boolean, default: true },
   loading: { type: Boolean, default: false },
+  error: { type: [Object, Error], default: null }, // 分类列表加载失败时传入
 })
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', 'retry'])
 
 const expanded = ref(false)
 const canCollapse = computed(
@@ -70,6 +71,10 @@ function select(slug) {
         {{ c.name }}
         <span v-if="c.count !== undefined" class="count">{{ c.count }}</span>
       </button>
+      <span v-if="error && !categories.length" class="tabs-error" role="alert">
+        <AppIcon name="alert" :size="15" /> 分类加载失败
+        <button type="button" class="retry-link" @click="emit('retry')">重试</button>
+      </span>
       <button
         v-if="canCollapse"
         type="button"
@@ -147,6 +152,21 @@ function select(slug) {
   background: transparent;
   box-shadow: none;
   border: 1px dashed var(--color-primary-soft);
+}
+
+.tabs-error {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-danger);
+  font-size: 14px;
+}
+
+.retry-link {
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  text-decoration: underline;
 }
 
 .flipped {

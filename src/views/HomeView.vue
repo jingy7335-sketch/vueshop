@@ -6,22 +6,31 @@
  * 刷新页面、浏览器后退都能还原到刚才选中的分类。
  */
 import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { getProducts, getProductsByCategory } from '@/api/product'
 import { useProducts } from '@/composables/useProducts'
 import { useCategories } from '@/composables/useCategories'
+import { useViewRoute } from '@/composables/useViewRoute'
 import CategoryTabs from '@/components/CategoryTabs.vue'
 import ProductGrid from '@/components/ProductGrid.vue'
 import AppIcon from '@/components/AppIcon.vue'
 
 const PAGE_SIZE = 12
 
-const route = useRoute()
+const viewRoute = useViewRoute() // 页面被 KeepAlive 缓存，只读取属于首页的路由
 const router = useRouter()
-const { categories, loading: categoriesLoading } = useCategories()
+const {
+  categories,
+  loading: categoriesLoading,
+  error: categoriesError,
+  reload: reloadCategories,
+} = useCategories()
 
 /** 当前分类（来自 URL），空字符串表示"全部商品" */
-const activeCategory = computed(() => (typeof route.query.cat === 'string' ? route.query.cat : ''))
+const activeCategory = computed(() => {
+  const cat = viewRoute.value.query.cat
+  return typeof cat === 'string' ? cat : ''
+})
 
 /**
  * fetcher 决定"从哪个接口取数据"：
@@ -82,7 +91,9 @@ const loadMoreError = computed(() => error.value && products.value.length > 0)
       :model-value="activeCategory"
       :categories="categories"
       :loading="categoriesLoading"
+      :error="categoriesError"
       @update:model-value="selectCategory"
+      @retry="reloadCategories"
     />
 
     <!-- 商品网格（含骨架屏 / 失败重试 / 空状态） -->

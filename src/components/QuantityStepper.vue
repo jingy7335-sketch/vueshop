@@ -36,7 +36,9 @@ function increase() {
 
 /** 手动输入数字：非法值恢复原值，超出范围自动修正 */
 function onInput(e) {
-  const raw = Math.floor(Number(e.target.value))
+  const text = String(e.target.value).trim()
+  // 注意：Number('') 的结果是 0，如果不单独判断，清空输入框会被当成"数量改为 0"而弹出删除确认
+  const raw = text === '' ? NaN : Math.floor(Number(text))
   let next = props.modelValue
   if (Number.isFinite(raw)) {
     if (raw < props.min) {

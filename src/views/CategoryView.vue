@@ -13,14 +13,15 @@ import { useCategories } from '@/composables/useCategories'
 import { usePriceFilter } from '@/composables/usePriceFilter'
 import { getCategoryName } from '@/utils/categoryMap'
 import { getSortParams, normalizeSort } from '@/utils/sort'
+import { useViewRoute } from '@/composables/useViewRoute'
 import CategoryTabs from '@/components/CategoryTabs.vue'
 import FilterBar from '@/components/FilterBar.vue'
 import ProductGrid from '@/components/ProductGrid.vue'
 import EmptyState from '@/components/EmptyState.vue'
-import AppIcon from '@/components/AppIcon.vue'
 
 const route = useRoute()
 const router = useRouter()
+const viewRoute = useViewRoute()
 const {
   categories,
   loading: categoriesLoading,
@@ -28,11 +29,13 @@ const {
   reload: reloadCategories,
 } = useCategories()
 
-const slug = computed(() => String(route.params.slug || ''))
-const sort = computed(() => normalizeSort(route.query.sort))
+const slug = computed(() => String(viewRoute.value.params.slug || ''))
+const sort = computed(() => normalizeSort(viewRoute.value.query.sort))
 
 const current = computed(() => categories.value.find((c) => c.slug === slug.value))
 const currentName = computed(() => getCategoryName(slug.value, current.value?.enName))
+/** 分类列表已加载，但 URL 里的 slug 不在列表中（例如手动输入了 /category/abc） */
+const unknownCategory = computed(() => categories.value.length > 0 && !current.value)
 
 const { products, total, loading, error, load, retry } = useProducts(() =>
   getProductsByCategory(slug.value, getSortParams(sort.value)),
@@ -73,20 +76,25 @@ const hint = computed(() =>
   <div class="container page-section">
     <h1 class="page-title">分类浏览</h1>
 
-    <p v-if="categoriesError && !categories.length" class="categories-error">
-      <AppIcon name="alert" :size="16" /> 分类列表加载失败：{{ categoriesError.message }}
-      <button type="button" class="btn btn-ghost btn-sm" @click="reloadCategories">重试</button>
-    </p>
     <CategoryTabs
       :model-value="slug"
       :categories="categories"
       :loading="categoriesLoading"
+      :error="categoriesError"
       :show-all="false"
       :collapsible="false"
       @update:model-value="selectCategory"
+      @retry="reloadCategories"
     />
 
-    <section class="category-panel">
+    <EmptyState
+      v-if="unknownCategory"
+      type="box"
+      title="分类不存在"
+      :description="`没有找到分类「${slug}」，请从上方选择一个分类`"
+    />
+
+    <section v-else class="category-panel">
       <header class="panel-header">
         <div>
           <h2>{{ currentName }}</h2>
@@ -125,14 +133,6 @@ const hint = computed(() =>
 </template>
 
 <style scoped>
-.categories-error {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 16px;
-  color: var(--color-danger);
-}
-
 .panel-header {
   display: flex;
   align-items: flex-end;

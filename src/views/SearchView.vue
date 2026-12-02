@@ -12,6 +12,7 @@ import { useProducts } from '@/composables/useProducts'
 import { usePriceFilter } from '@/composables/usePriceFilter'
 import { getCategoryName } from '@/utils/categoryMap'
 import { getSortParams, normalizeSort } from '@/utils/sort'
+import { useViewRoute } from '@/composables/useViewRoute'
 import CategoryTabs from '@/components/CategoryTabs.vue'
 import FilterBar from '@/components/FilterBar.vue'
 import ProductGrid from '@/components/ProductGrid.vue'
@@ -22,9 +23,13 @@ const HOT_KEYWORDS = ['phone', 'laptop', 'watch', 'perfume', 'shoes', 'sunglasse
 
 const route = useRoute()
 const router = useRouter()
+const viewRoute = useViewRoute()
 
-const keyword = computed(() => (typeof route.query.q === 'string' ? route.query.q.trim() : ''))
-const sort = computed(() => normalizeSort(route.query.sort))
+const keyword = computed(() => {
+  const q = viewRoute.value.query.q
+  return typeof q === 'string' ? q.trim() : ''
+})
+const sort = computed(() => normalizeSort(viewRoute.value.query.sort))
 const activeCategory = ref('')
 
 const { products, total, loading, error, load, retry } = useProducts(() =>

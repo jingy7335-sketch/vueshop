@@ -12,10 +12,11 @@ import { useProducts } from '@/composables/useProducts'
 import { useCategories } from '@/composables/useCategories'
 import { usePriceFilter } from '@/composables/usePriceFilter'
 import { getCategoryName } from '@/utils/categoryMap'
-import { getSortParams, normalizeSort } from '@/utils/sort'
+import { getSortParams, normalizeSort, priceRangeLabel } from '@/utils/sort'
 import { useViewRoute } from '@/composables/useViewRoute'
 import CategoryTabs from '@/components/CategoryTabs.vue'
 import FilterBar from '@/components/FilterBar.vue'
+import ActiveFilters from '@/components/ActiveFilters.vue'
 import ProductGrid from '@/components/ProductGrid.vue'
 import EmptyState from '@/components/EmptyState.vue'
 
@@ -64,6 +65,12 @@ function selectCategory(value) {
 function changeSort(value) {
   router.replace({ query: value === 'default' ? {} : { sort: value } })
 }
+
+/** 已选条件标签（目前只有价格区间） */
+const filterChips = computed(() => {
+  const label = priceRangeLabel(priceMin.value, priceMax.value)
+  return label ? [{ key: 'price', label }] : []
+})
 
 const hint = computed(() =>
   priceActive.value
@@ -114,6 +121,7 @@ const hint = computed(() =>
         @apply-price="applyPrice"
         @reset-price="resetPrice"
       />
+      <ActiveFilters :chips="filterChips" @remove="resetPrice" @clear="resetPrice" />
 
       <ProductGrid :products="visibleProducts" :loading="loading" :error="error" @retry="retry">
         <template #empty>

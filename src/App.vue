@@ -6,6 +6,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import OfflineBadge from '@/components/OfflineBadge.vue'
 import BackToTop from '@/components/BackToTop.vue'
+import { viewTransitionEnabled } from '@/router/viewTransition'
 
 /**
  * 被缓存的列表页（组件名由 <script setup> 文件名自动推断）：
@@ -18,9 +19,16 @@ const CACHED_VIEWS = ['HomeView', 'ProductListView', 'CategoryView', 'SearchView
   <div class="app-layout">
     <AppHeader />
     <main class="app-main">
-      <!-- 路由切换时淡入淡出；列表页用 KeepAlive 缓存；同一个页面组件（如商品详情之间跳转）会被复用 -->
+      <!--
+        列表页用 KeepAlive 缓存；同一个页面组件（如商品详情之间跳转）会被复用。
+        支持 View Transitions API 的浏览器由 router/viewTransition.js 负责切换动画，
+        不支持时退回到 Vue 的 <Transition> 淡入淡出。
+      -->
       <RouterView v-slot="{ Component }">
-        <Transition name="page-fade" mode="out-in">
+        <KeepAlive v-if="viewTransitionEnabled" :include="CACHED_VIEWS" :max="4">
+          <component :is="Component" />
+        </KeepAlive>
+        <Transition v-else name="page-fade" mode="out-in">
           <KeepAlive :include="CACHED_VIEWS" :max="4">
             <component :is="Component" />
           </KeepAlive>

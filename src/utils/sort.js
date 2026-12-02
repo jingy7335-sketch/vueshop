@@ -31,3 +31,15 @@ export function filterByPrice(products, min, max) {
   const hi = max === null || max === '' || max === undefined ? Infinity : Number(max)
   return products.filter((p) => p.price >= lo && p.price <= hi)
 }
+
+/**
+ * 价格区间的显示文字：
+ * (100, 500) → "¥100 – ¥500"；(100, null) → "¥100 以上"；(null, 500) → "¥500 以下"；都为空 → ""
+ */
+export function priceRangeLabel(min, max) {
+  const has = (v) => v !== null && v !== undefined && v !== ''
+  if (has(min) && has(max)) return `¥${min} – ¥${max}`
+  if (has(min)) return `¥${min} 以上`
+  if (has(max)) return `¥${max} 以下`
+  return ''
+}

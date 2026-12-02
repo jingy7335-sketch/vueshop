@@ -11,9 +11,15 @@ test.describe('回归测试', () => {
     await page.getByTestId('load-more').click()
     await expect(cards(page)).toHaveCount(24)
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
-    const y = await page.evaluate(() => window.scrollY)
-
+    // 注意：Playwright 的 click() 可能先把元素滚动到可见区域，所以要记录"点击那一刻"的滚动位置
+    await page.evaluate(() =>
+      document.addEventListener('click', () => (window.__clickY = window.scrollY), {
+        capture: true,
+        once: true,
+      }),
+    )
     await cards(page).nth(17).locator('.card-link').click()
+    const y = await page.evaluate(() => window.__clickY)
     await expect(page.getByTestId('detail-title')).toBeVisible()
     const requests = []
     page.on('request', (r) => r.url().includes('dummyjson.com/products') && requests.push(r.url()))

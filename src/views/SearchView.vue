@@ -11,19 +11,20 @@ import { searchProducts } from '@/api/product'
 import { useProducts } from '@/composables/useProducts'
 import { usePriceFilter } from '@/composables/usePriceFilter'
 import { getCategoryName } from '@/utils/categoryMap'
-import { getSortParams, normalizeSort } from '@/utils/sort'
+import { getSortParams, normalizeSort, priceRangeLabel } from '@/utils/sort'
 import { useViewRoute } from '@/composables/useViewRoute'
+import { HOT_KEYWORDS } from '@/utils/constants'
+import { useHistoryStore } from '@/stores/history'
 import CategoryTabs from '@/components/CategoryTabs.vue'
 import FilterBar from '@/components/FilterBar.vue'
+import ActiveFilters from '@/components/ActiveFilters.vue'
 import ProductGrid from '@/components/ProductGrid.vue'
 import EmptyState from '@/components/EmptyState.vue'
-
-/** 无结果时推荐的热门关键词（都是 DummyJSON 中确实有结果的词） */
-const HOT_KEYWORDS = ['phone', 'laptop', 'watch', 'perfume', 'shoes', 'sunglasses']
 
 const route = useRoute()
 const router = useRouter()
 const viewRoute = useViewRoute()
+const history = useHistoryStore()
 
 const keyword = computed(() => {
   const q = viewRoute.value.query.q
@@ -62,6 +63,22 @@ const {
   reset: resetPrice,
 } = usePriceFilter(categoryFiltered)
 
+/** 已选条件标签：分类 + 价格区间，可以单独移除 */
+const filterChips = computed(() => {
+  const chips = []
+  if (activeCategory.value) {
+    chips.push({ key: 'category', label: getCategoryName(activeCategory.value) })
+  }
+  const price = priceRangeLabel(priceMin.value, priceMax.value)
+  if (price) chips.push({ key: 'price', label: price })
+  return chips
+})
+
+function removeFilter(key) {
+  if (key === 'category') activeCategory.value = ''
+  else resetPrice()
+}
+
 const filtering = computed(() => Boolean(activeCategory.value) || priceActive.value)
 
 // 换了关键词：清空筛选条件
@@ -69,6 +86,15 @@ watch(keyword, () => {
   activeCategory.value = ''
   resetPrice()
 })
+
+// 每次搜索都记入"搜索历史"（无论是从搜索框、热门词还是直接打开链接进来的）
+watch(
+  keyword,
+  (k) => {
+    if (k) history.addKeyword(k)
+  },
+  { immediate: true },
+)
 
 // 关键词或排序变化 → 重新搜索（关键词为空时不请求）
 watch(
@@ -144,6 +170,7 @@ function clearFilters() {
         @apply-price="applyPrice"
         @reset-price="resetPrice"
       />
+      <ActiveFilters :chips="filterChips" @remove="removeFilter" @clear="clearFilters" />
 
       <ProductGrid :products="visibleProducts" :loading="loading" :error="error" @retry="retry">
         <template #empty>

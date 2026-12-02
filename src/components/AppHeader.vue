@@ -88,6 +88,8 @@ const favoriteActive = computed(() => route.path === '/favorites')
 
 <style scoped>
 .app-header {
+  /* 页面切换动画中顶栏单独成层，不跟着整页淡入淡出 */
+  view-transition-name: site-header;
   position: sticky;
   top: 0;
   z-index: 100;

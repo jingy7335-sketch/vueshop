@@ -5,12 +5,17 @@
  * 注意：从"相关推荐"点击另一个商品时，路由从 /product/1 变成 /product/2，
  * Vue Router 会复用同一个组件实例，onMounted 不会再次执行。
  * 所以这里用 watch 监听路由参数 id，id 一变就重新请求（immediate: true 让首次进入也执行）。
+ *
+ * 从商品卡片进入时，会先用卡片带过来的"预览数据"（标题、价格、缩略图）渲染页面，
+ * 完整详情（描述、多图、评价）返回后再补全，同时卡片小图会平滑过渡成详情大图。
  */
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { getProductDetail, getProductsByCategory } from '@/api/product'
 import { useAsync } from '@/composables/useAsync'
 import { useCartStore } from '@/stores/cart'
+import { useHistoryStore } from '@/stores/history'
+import { getPreview, heroName } from '@/composables/useProductHero'
 import { getCategoryName } from '@/utils/categoryMap'
 import { formatDate, formatRating } from '@/utils/format'
 import { toast } from '@/utils/feedback'
@@ -25,9 +30,11 @@ import Skeleton from '@/components/Skeleton.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import RecentlyViewed from '@/components/RecentlyViewed.vue'
 
 const route = useRoute()
 const cart = useCartStore()
+const history = useHistoryStore()
 
 const { data: product, loading, error, run: fetchDetail, retry } = useAsync(getProductDetail)
 const {
@@ -48,38 +55,46 @@ watch(
     const detail = await fetchDetail(id)
     if (detail) {
       document.title = `${detail.title} - VueShop`
+      history.addRecent(detail) // 记录到"最近浏览"
       fetchRelated(detail.category, { limit: 0 })
     }
   },
   { immediate: true },
 )
 
+/** 已加载的完整详情（必须是当前路由的商品；切换商品时旧数据不算） */
+const full = computed(() =>
+  product.value && String(product.value.id) === String(route.params.id) ? product.value : null,
+)
+/** 页面展示用的数据：完整详情优先，还没返回时先用卡片带过来的预览数据 */
+const display = computed(() => full.value || getPreview(route.params.id))
+
 const notFound = computed(() => error.value?.status === 404)
 const categoryName = computed(() =>
-  product.value ? getCategoryName(product.value.category) : '分类',
+  display.value ? getCategoryName(display.value.category) : '分类',
 )
 const images = computed(() => {
-  const p = product.value
+  const p = display.value
   if (!p) return []
-  return p.images?.length ? p.images : [p.thumbnail].filter(Boolean)
+  return full.value?.images?.length ? full.value.images : [p.thumbnail].filter(Boolean)
 })
 
 const breadcrumb = computed(() => [
   { label: '首页', to: '/' },
-  product.value
-    ? { label: categoryName.value, to: `/category/${product.value.category}` }
+  display.value
+    ? { label: categoryName.value, to: `/category/${display.value.category}` }
     : { label: '分类' },
   { label: '商品详情' },
 ])
 
 /** 同分类的其他商品，最多 6 个 */
 const related = computed(() =>
-  (relatedRes.value?.products || []).filter((p) => p.id !== product.value?.id).slice(0, 6),
+  (relatedRes.value?.products || []).filter((p) => p.id !== display.value?.id).slice(0, 6),
 )
 
 // ---------- 库存与加购 ----------
-const stock = computed(() => product.value?.stock ?? 0)
-const inCart = computed(() => (product.value ? cart.getQuantity(product.value.id) : 0))
+const stock = computed(() => display.value?.stock ?? 0)
+const inCart = computed(() => (display.value ? cart.getQuantity(display.value.id) : 0))
 /** 还能加入购物车的数量 = 库存 - 购物车里已有的数量 */
 const remaining = computed(() => Math.max(0, stock.value - inCart.value))
 const soldOut = computed(() => stock.value === 0)
@@ -98,11 +113,11 @@ function onOverflow(max) {
 }
 
 function addToCart() {
-  if (!product.value) return
+  if (!display.value) return
   if (soldOut.value) return toast.warning('该商品已售罄')
   if (remaining.value <= 0) return toast.warning(`购物车中已有 ${inCart.value} 件，已达到库存上限`)
 
-  const result = cart.addItem(product.value, quantity.value)
+  const result = cart.addItem(display.value, quantity.value)
   if (!result.ok) return toast.warning('库存不足，无法加入购物车')
   toast.success(
     result.reason === 'stock'
@@ -114,7 +129,7 @@ function addToCart() {
 
 /** 商品参数表（只显示接口返回了的字段） */
 const specs = computed(() => {
-  const p = product.value
+  const p = full.value
   if (!p) return []
   return [
     ['品牌', p.brand],
@@ -135,8 +150,8 @@ const specs = computed(() => {
   <div class="container page-section detail-page">
     <Breadcrumb :items="breadcrumb" />
 
-    <!-- 加载中：骨架屏 -->
-    <div v-if="loading" class="detail-card card" aria-busy="true">
+    <!-- 加载中且没有预览数据：骨架屏 -->
+    <div v-if="loading && !display" class="detail-card card" aria-busy="true">
       <Skeleton class="gallery-skeleton" height="100%" radius="12px" />
       <div class="info">
         <Skeleton width="70%" height="34px" />
@@ -164,19 +179,22 @@ const specs = computed(() => {
     <!-- 请求失败 -->
     <ErrorState v-else-if="error" class="mt" :message="error.message" @retry="retry" />
 
-    <!-- 正常显示 -->
-    <template v-else-if="product">
+    <!-- 正常显示（完整详情或预览数据） -->
+    <template v-else-if="display">
       <div class="detail-card card">
         <!-- 左侧：大图 + 缩略图 -->
         <div class="gallery">
+          <!-- key 用图片序号：预览缩略图换成高清大图时不重新创建组件，用缩略图做占位，不会闪烁 -->
           <Transition name="img-fade" mode="out-in">
             <ProductImage
-              :key="images[activeImage]"
+              :key="activeImage"
               class="main-image"
               :src="images[activeImage]"
-              :alt="product.title"
+              :alt="display.title"
               :lazy="false"
               :icon-size="96"
+              :placeholder="activeImage === 0 ? display.thumbnail : ''"
+              :style="{ viewTransitionName: heroName(display.id) }"
             />
           </Transition>
           <div v-if="images.length > 1" class="thumbs">
@@ -190,20 +208,24 @@ const specs = computed(() => {
               @click="activeImage = i"
               @mouseenter="activeImage = i"
             >
-              <ProductImage :src="img" :alt="`${product.title} ${i + 1}`" :icon-size="18" />
+              <ProductImage :src="img" :alt="`${display.title} ${i + 1}`" :icon-size="18" />
             </button>
           </div>
         </div>
 
         <!-- 右侧：商品信息 -->
         <div class="info">
-          <h1 class="title" data-testid="detail-title">{{ product.title }}</h1>
-          <p class="desc">{{ product.description }}</p>
+          <h1 class="title" data-testid="detail-title">{{ display.title }}</h1>
+          <p v-if="full" class="desc">{{ full.description }}</p>
+          <div v-else class="desc-skeleton">
+            <Skeleton width="92%" height="16px" />
+            <Skeleton width="64%" height="16px" />
+          </div>
 
           <div class="stats">
             <span class="stat">
-              <RatingStars :value="product.rating" />
-              评分 {{ formatRating(product.rating) }}
+              <RatingStars :value="display.rating" />
+              评分 {{ formatRating(display.rating) }}
             </span>
             <span
               class="stat"
@@ -213,11 +235,11 @@ const specs = computed(() => {
               {{ soldOut ? '已售罄' : `库存 ${stock} 件` }}
               <small v-if="stock > 0 && stock < 10">（库存紧张）</small>
             </span>
-            <span v-if="product.brand" class="stat brand">{{ product.brand }}</span>
+            <span v-if="display.brand" class="stat brand">{{ display.brand }}</span>
           </div>
 
           <div class="price-row">
-            <PriceText :value="product.price" size="xl" />
+            <PriceText :value="display.price" size="xl" />
           </div>
 
           <div class="quantity-row">
@@ -243,25 +265,25 @@ const specs = computed(() => {
               <AppIcon name="cart" :size="20" />
               加入购物车
             </button>
-            <FavoriteButton :product="product" variant="text" />
+            <FavoriteButton :product="display" variant="text" />
           </div>
 
-          <ul class="services">
-            <li v-if="product.shippingInformation">
-              <AppIcon name="truck" :size="16" /> {{ product.shippingInformation }}
+          <ul v-if="full" class="services">
+            <li v-if="full.shippingInformation">
+              <AppIcon name="truck" :size="16" /> {{ full.shippingInformation }}
             </li>
-            <li v-if="product.warrantyInformation">
-              <AppIcon name="shield" :size="16" /> {{ product.warrantyInformation }}
+            <li v-if="full.warrantyInformation">
+              <AppIcon name="shield" :size="16" /> {{ full.warrantyInformation }}
             </li>
-            <li v-if="product.returnPolicy">
-              <AppIcon name="rotate-ccw" :size="16" /> {{ product.returnPolicy }}
+            <li v-if="full.returnPolicy">
+              <AppIcon name="rotate-ccw" :size="16" /> {{ full.returnPolicy }}
             </li>
           </ul>
         </div>
       </div>
 
-      <!-- 商品参数 + 用户评价 -->
-      <div class="extra">
+      <!-- 商品参数 + 用户评价（完整详情返回后显示） -->
+      <div v-if="full" class="extra">
         <section class="card panel">
           <h2 class="panel-title">商品参数</h2>
           <dl class="specs">
@@ -273,9 +295,9 @@ const specs = computed(() => {
         </section>
 
         <section class="card panel">
-          <h2 class="panel-title">用户评价（{{ product.reviews?.length || 0 }}）</h2>
-          <ul v-if="product.reviews?.length" class="reviews">
-            <li v-for="(r, i) in product.reviews" :key="i" class="review">
+          <h2 class="panel-title">用户评价（{{ full.reviews?.length || 0 }}）</h2>
+          <ul v-if="full.reviews?.length" class="reviews">
+            <li v-for="(r, i) in full.reviews" :key="i" class="review">
               <div class="review-head">
                 <span class="avatar">{{ r.reviewerName?.charAt(0) }}</span>
                 <span class="reviewer">{{ r.reviewerName }}</span>
@@ -290,7 +312,7 @@ const specs = computed(() => {
       </div>
 
       <!-- 同类推荐 -->
-      <section class="related">
+      <section v-if="full" class="related">
         <h2 class="section-title">同类推荐 · {{ categoryName }}</h2>
         <ProductGrid :products="related" :loading="relatedLoading" :skeleton-count="3">
           <template #empty>
@@ -298,6 +320,9 @@ const specs = computed(() => {
           </template>
         </ProductGrid>
       </section>
+
+      <!-- 最近浏览（排除当前商品） -->
+      <RecentlyViewed :exclude-id="display.id" />
     </template>
   </div>
 </template>
@@ -332,8 +357,15 @@ const specs = computed(() => {
   border-radius: 12px;
 }
 
-.main-image :deep(img) {
+.main-image :deep(img),
+.main-image :deep(.placeholder) {
   padding: 28px;
+}
+
+.desc-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .thumbs {

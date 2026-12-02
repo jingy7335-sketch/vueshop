@@ -11,6 +11,8 @@ export const STORAGE_KEYS = {
   CART: 'cart',
   FAVORITES: 'favorites',
   DATA_MODE: 'data-mode',
+  RECENT: 'recent',
+  SEARCH_HISTORY: 'search-history',
 }
 
 /** 返回带前缀的完整 key，例如 "vueshop:cart" */

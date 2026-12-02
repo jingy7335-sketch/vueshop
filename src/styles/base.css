@@ -242,6 +242,31 @@ ol {
   opacity: 0;
 }
 
+/* ---------- View Transitions API 页面切换动画 ---------- */
+/* 整页：快速交叉淡入淡出 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.2s;
+}
+
+/* 顶栏单独成一层，切换页面时保持不动，只有当前导航的高亮会淡变 */
+::view-transition-group(site-header) {
+  z-index: 50;
+}
+
+/* 商品图：从卡片小图平滑放大到详情大图（返回时反向缩小） */
+::view-transition-group(product-hero) {
+  z-index: 40;
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(product-hero),
+::view-transition-new(product-hero) {
+  height: 100%;
+  object-fit: cover;
+}
+
 /* Element Plus 消息提示：与站点统一的圆角 */
 .el-message {
   border-radius: var(--radius-lg) !important;

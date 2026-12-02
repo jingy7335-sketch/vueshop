@@ -10,9 +10,10 @@ import { useRoute, useRouter } from 'vue-router'
 import { getProducts } from '@/api/product'
 import { useProducts } from '@/composables/useProducts'
 import { usePriceFilter } from '@/composables/usePriceFilter'
-import { getSortParams, normalizeSort } from '@/utils/sort'
+import { getSortParams, normalizeSort, priceRangeLabel } from '@/utils/sort'
 import { useViewRoute } from '@/composables/useViewRoute'
 import FilterBar from '@/components/FilterBar.vue'
+import ActiveFilters from '@/components/ActiveFilters.vue'
 import ProductGrid from '@/components/ProductGrid.vue'
 import Pagination from '@/components/Pagination.vue'
 import EmptyState from '@/components/EmptyState.vue'
@@ -65,6 +66,12 @@ function changeSort(value) {
   })
 }
 
+/** 已选条件标签（目前只有价格区间） */
+const filterChips = computed(() => {
+  const label = priceRangeLabel(priceMin.value, priceMax.value)
+  return label ? [{ key: 'price', label }] : []
+})
+
 const hint = computed(() =>
   priceActive.value
     ? `价格筛选在当前页已加载的 ${products.value.length} 件商品中进行（客户端过滤），匹配 ${visibleProducts.value.length} 件；翻页后对新的一页继续生效。`
@@ -88,6 +95,7 @@ const hint = computed(() =>
       @apply-price="applyPrice"
       @reset-price="resetPrice"
     />
+    <ActiveFilters :chips="filterChips" @remove="resetPrice" @clear="resetPrice" />
 
     <ProductGrid
       :products="visibleProducts"

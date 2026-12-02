@@ -4,14 +4,17 @@
  * - 回车或点击放大镜按钮 → 跳转到 /search?q=关键词（关键词为空时提示）
  * - 输入时 300ms 防抖请求"搜索联想"，下拉显示前 6 条匹配商品，支持 ↑ ↓ 回车 Esc 键盘操作
  * - 快速输入时用 AbortController 取消上一次还没返回的联想请求
+ * - 输入框为空并获得焦点时，下拉显示"搜索历史"和"热门搜索"
  */
-import { ref, watch, onBeforeUnmount } from 'vue'
+import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { searchProducts } from '@/api/product'
 import { debounce } from '@/utils/debounce'
 import { toast } from '@/utils/feedback'
 import { getCategoryName } from '@/utils/categoryMap'
 import { formatPrice } from '@/utils/format'
+import { HOT_KEYWORDS } from '@/utils/constants'
+import { useHistoryStore } from '@/stores/history'
 import AppIcon from './AppIcon.vue'
 import ProductImage from './ProductImage.vue'
 
@@ -26,6 +29,10 @@ const suggestions = ref([])
 const suggestTotal = ref(0)
 const suggestLoading = ref(false)
 const activeIndex = ref(-1)
+const history = useHistoryStore()
+
+/** 输入框为空且获得焦点时，显示搜索历史 / 热门搜索 */
+const showHistory = computed(() => focused.value && !keyword.value.trim())
 let controller = null
 
 // 在搜索结果页时，输入框显示当前搜索的关键词；离开搜索页后清空输入框
@@ -107,6 +114,12 @@ function submit() {
   close()
   inputRef.value?.blur()
   router.push({ path: '/search', query: { q } })
+}
+
+/** 点击历史词 / 热门词：直接搜索 */
+function searchWord(word) {
+  inputRef.value?.blur()
+  router.push({ path: '/search', query: { q: word } })
 }
 
 function goDetail(item) {
@@ -210,6 +223,45 @@ onBeforeUnmount(() => {
           查看全部 {{ suggestTotal }} 条结果
           <AppIcon name="chevron-right" :size="14" />
         </button>
+      </div>
+
+      <!-- 搜索历史 + 热门搜索 -->
+      <div v-else-if="showHistory" class="suggest-panel history-panel" @mousedown.prevent>
+        <div v-if="history.keywords.length" class="history-block" data-testid="search-history">
+          <div class="block-head">
+            <span>搜索历史</span>
+            <button type="button" class="block-action" @click="history.clearKeywords()">
+              清空
+            </button>
+          </div>
+          <div class="chips">
+            <span v-for="word in history.keywords" :key="word" class="chip">
+              <button type="button" class="chip-text" @click="searchWord(word)">{{ word }}</button>
+              <button
+                type="button"
+                class="chip-del"
+                :aria-label="`删除搜索记录 ${word}`"
+                @click="history.removeKeyword(word)"
+              >
+                <AppIcon name="close" :size="12" />
+              </button>
+            </span>
+          </div>
+        </div>
+        <div class="history-block">
+          <div class="block-head"><span>热门搜索</span></div>
+          <div class="chips">
+            <button
+              v-for="word in HOT_KEYWORDS"
+              :key="word"
+              type="button"
+              class="chip chip-hot"
+              @click="searchWord(word)"
+            >
+              {{ word }}
+            </button>
+          </div>
+        </div>
       </div>
     </Transition>
   </form>
@@ -362,6 +414,89 @@ mark {
   background: transparent;
   font-size: 13px;
   color: var(--color-primary);
+}
+
+.history-panel {
+  padding: 12px 14px;
+}
+
+.history-block + .history-block {
+  margin-top: 12px;
+}
+
+.block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.block-action {
+  border: none;
+  background: none;
+  font-size: 12px;
+  color: var(--color-text-placeholder);
+}
+
+.block-action:hover {
+  color: var(--color-primary);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-input-bg);
+  font-size: 13px;
+  color: var(--color-text-regular);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.chip-hot {
+  padding: 0 12px;
+}
+
+.chip-hot:hover,
+.chip:has(.chip-text:hover) {
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.chip-text {
+  height: 100%;
+  padding: 0 4px 0 12px;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+.chip-del {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 3px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-placeholder);
+}
+
+.chip-del:hover {
+  color: #fff;
+  background: var(--color-text-placeholder);
 }
 
 .dropdown-enter-active,

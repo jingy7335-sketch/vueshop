@@ -10,6 +10,7 @@ import { getCategoryName } from '@/utils/categoryMap'
 import { formatRating } from '@/utils/format'
 import { useCartStore } from '@/stores/cart'
 import { toast } from '@/utils/feedback'
+import { rememberProduct, heroName } from '@/composables/useProductHero'
 import ProductImage from './ProductImage.vue'
 import PriceText from './PriceText.vue'
 import FavoriteButton from './FavoriteButton.vue'
@@ -23,6 +24,8 @@ const props = defineProps({
 const cart = useCartStore()
 const categoryName = computed(() => getCategoryName(props.product.category))
 const soldOut = computed(() => props.product.stock === 0)
+/** 库存紧张：1 ~ 9 件时在图片角上提示 */
+const lowStock = computed(() => props.product.stock > 0 && props.product.stock < 10)
 
 /** 快速加购：加入 1 件，超过库存时给出提示 */
 function quickAdd() {
@@ -38,11 +41,23 @@ function quickAdd() {
     :style="{ '--i': index % 12 }"
     :data-testid="`product-${product.id}`"
   >
-    <RouterLink :to="`/product/${product.id}`" class="card-link" :aria-label="product.title" />
+    <!-- 点击时记下预览数据，并把这张卡片的图片标记为过渡动画的"主角" -->
+    <RouterLink
+      :to="`/product/${product.id}`"
+      class="card-link"
+      :aria-label="product.title"
+      @click="rememberProduct(product)"
+    />
 
     <div class="thumb-wrap">
-      <ProductImage class="thumb" :src="product.thumbnail" :alt="product.title" />
-      <span v-if="soldOut" class="sold-out">已售罄</span>
+      <ProductImage
+        class="thumb"
+        :src="product.thumbnail"
+        :alt="product.title"
+        :style="{ viewTransitionName: heroName(product.id) }"
+      />
+      <span v-if="soldOut" class="corner-tag sold-out">已售罄</span>
+      <span v-else-if="lowStock" class="corner-tag low-stock">仅剩 {{ product.stock }} 件</span>
     </div>
 
     <div class="info">
@@ -120,15 +135,23 @@ function quickAdd() {
   transform: scale(1.06);
 }
 
-.sold-out {
+.corner-tag {
   position: absolute;
   left: 8px;
   top: 8px;
   padding: 2px 8px;
   font-size: 12px;
+  line-height: 18px;
   color: #fff;
-  background: rgba(30, 41, 59, 0.72);
   border-radius: var(--radius-pill);
+}
+
+.sold-out {
+  background: rgba(30, 41, 59, 0.72);
+}
+
+.low-stock {
+  background: rgba(239, 91, 63, 0.9);
 }
 
 .info {

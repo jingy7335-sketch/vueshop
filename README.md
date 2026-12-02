@@ -8,17 +8,22 @@
 
 | 页面 | 路由 | 主要功能 |
 | --- | --- | --- |
-| 首页 | `/` | 横幅、分类标签筛选、商品卡片网格、加载更多 |
+| 首页 | `/` | 横幅、分类标签筛选、商品卡片网格（库存紧张提示）、加载更多 |
 | 全部商品 | `/products` | 分页（页码 + 跳转）、按价格 / 评分排序、价格区间筛选 |
 | 分类浏览 | `/category/:slug` | 24 个分类切换、排序、价格区间筛选 |
-| 搜索结果 | `/search?q=` | 关键词搜索、结果按分类统计与筛选、排序、价格筛选、无结果提示 |
-| 商品详情 | `/product/:id` | 图片切换、描述、评分、库存、数量选择（不超过库存）、加入购物车、收藏、评价、同类推荐 |
-| 购物车 | `/cart` | 修改数量、删除（减到 0 二次确认）、清空、合计金额、LocalStorage 持久化 |
+| 搜索结果 | `/search?q=` | 关键词搜索、结果按分类统计与筛选、排序、价格筛选、已选条件标签、无结果提示 |
+| 商品详情 | `/product/:id` | 图片切换、描述、评分、库存、数量选择（不超过库存）、加入购物车、收藏、评价、同类推荐、最近浏览 |
+| 购物车 | `/cart` | 修改数量、删除（减到 0 二次确认）、清空、合计金额、LocalStorage 持久化、最近浏览 |
 | 收藏夹 | `/favorites` | 收藏列表、全部加入购物车、LocalStorage 持久化 |
 | 确认订单 | `/checkout` | 订单摘要、收货信息表单校验、模拟提交（`POST /carts/add`）、订单号 |
 | 404 | 其他路径 | 页面不存在提示 |
 
-通用交互：顶栏搜索（回车 / 点击搜索，300ms 防抖联想）、加载骨架屏、无结果空状态、请求失败错误卡片（含重试按钮）、加入购物车提示与角标跳动、离线降级提示。
+通用交互：顶栏搜索（回车 / 点击搜索，300ms 防抖联想，空输入时显示搜索历史和热门搜索）、加载骨架屏、无结果空状态、请求失败错误卡片（含重试按钮）、加入购物车提示与角标跳动、离线降级提示。
+
+体验细节：
+- **页面过渡**：支持 View Transitions API 的浏览器（Chrome / Edge 111+）中，点击商品卡片时小图平滑放大成详情大图，返回时反向收回；不支持的浏览器自动退回为淡入淡出。
+- **预览数据**：从卡片进入详情页时，先用卡片上的标题、价格、缩略图渲染，完整详情返回后再补全。
+- **列表缓存**：首页、全部商品、分类、搜索结果页使用 `<KeepAlive>` 缓存，从详情页返回时保留加载进度、筛选条件和滚动位置。
 
 ## 技术栈
 
@@ -36,7 +41,7 @@ npm run preview      # 本地预览构建结果 http://localhost:4173/vueshop/
 ## 测试
 
 ```bash
-npm test             # Vitest 单元测试（购物车 Store、收藏、分页逻辑、本地模拟接口、工具函数）
+npm test             # Vitest 单元测试（购物车 / 收藏 / 历史 Store、分页逻辑、本地模拟接口、工具函数）
 npm run test:e2e     # Playwright 端到端测试（自动启动 dev 服务器，使用本机 Chrome）
 npm run lint         # ESLint 代码检查
 ```
@@ -61,13 +66,14 @@ npm run lint         # ESLint 代码检查
 ```
 src/
   api/          request.js（Axios 实例、拦截器、离线降级）、product.js、cart.js、mockServer.js
-  stores/       cart.js、favorites.js、app.js（Pinia）
-  composables/  useAsync.js、useProducts.js、useCategories.js、usePriceFilter.js
+  stores/       cart.js、favorites.js、history.js（最近浏览 / 搜索历史）、app.js（Pinia）
+  composables/  useAsync.js、useProducts.js、useCategories.js、usePriceFilter.js、
+                useViewRoute.js（KeepAlive 页面的路由快照）、useProductHero.js（预览数据与过渡）
   components/   AppHeader、SearchBox、CategoryTabs、ProductCard、ProductGrid、Pagination、
                 QuantityStepper、Skeleton、EmptyState、ErrorState、Breadcrumb、FilterBar …
   views/        HomeView、ProductListView、CategoryView、SearchView、ProductDetailView、
                 CartView、FavoritesView、CheckoutView、NotFoundView
-  router/       index.js（Hash 模式、懒加载、标题、滚动行为、结算页守卫）
+  router/       index.js（Hash 模式、懒加载、标题、滚动行为、结算页守卫）、viewTransition.js
   utils/        format.js、categoryMap.js、storage.js、sort.js、validate.js、debounce.js、feedback.js
   styles/       variables.css（CSS 变量）、base.css
   mock/         products.json、categories.json（离线数据）

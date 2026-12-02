@@ -2,8 +2,11 @@
 /**
  * 商品图片：浅蓝底 + 懒加载 + 加载淡入 + 加载失败显示占位图标
  * 离线演示时 CDN 图片可能加载不出来，占位图标保证页面依然整齐（风格与示意图一致）
+ *
+ * placeholder（可选）：大图加载完成前先显示的低清图（通常是已经缓存的缩略图），
+ * 这种"先模糊后清晰"的做法叫 LQIP（Low Quality Image Placeholder），避免大图区域长时间空白。
  */
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 
 const props = defineProps({
@@ -11,6 +14,7 @@ const props = defineProps({
   alt: { type: String, default: '' },
   lazy: { type: Boolean, default: true },
   iconSize: { type: Number, default: 32 },
+  placeholder: { type: String, default: '' },
 })
 
 // loading → loaded / error
@@ -21,6 +25,10 @@ watch(
     status.value = src ? 'loading' : 'error'
   },
   { immediate: true },
+)
+
+const lqipStyle = computed(() =>
+  props.placeholder ? { '--lqip': `url("${props.placeholder}")` } : undefined,
 )
 </script>
 
@@ -35,8 +43,15 @@ watch(
       @load="status = 'loaded'"
       @error="status = 'error'"
     />
-    <div v-if="status !== 'loaded'" class="placeholder" aria-hidden="true">
+    <div
+      v-if="status !== 'loaded'"
+      class="placeholder"
+      :class="{ lqip: placeholder && status === 'loading' }"
+      :style="lqipStyle"
+      aria-hidden="true"
+    >
       <AppIcon
+        v-if="!(placeholder && status === 'loading')"
         :name="status === 'error' ? 'image' : 'package'"
         :size="iconSize"
         :stroke-width="1.5"
@@ -86,6 +101,12 @@ watch(
   );
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
+}
+
+/* 有低清占位图时：直接显示占位图，不显示光带 */
+.is-loading .placeholder.lqip {
+  background: var(--lqip) center / contain no-repeat content-box;
+  animation: none;
 }
 
 @keyframes shimmer {

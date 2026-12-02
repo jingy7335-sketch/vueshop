@@ -15,6 +15,7 @@ import PriceText from '@/components/PriceText.vue'
 import QuantityStepper from '@/components/QuantityStepper.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import RecentlyViewed from '@/components/RecentlyViewed.vue'
 
 const router = useRouter()
 const cart = useCartStore()
@@ -124,6 +125,9 @@ const subtotal = (item) => fromCents(multiplyCents(item.price, item.quantity))
         </div>
       </footer>
     </section>
+
+    <!-- 最近浏览：购物车为空或想再看看时，方便回到看过的商品 -->
+    <RecentlyViewed />
   </div>
 </template>
 

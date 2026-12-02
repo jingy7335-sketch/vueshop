@@ -10,6 +10,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import { useCartStore } from '@/stores/cart'
 import { getCategoryName } from '@/utils/categoryMap'
 import { toast } from '@/utils/feedback'
+import { installViewTransition, viewTransitionEnabled } from './viewTransition'
 
 const routes = [
   {
@@ -88,18 +89,21 @@ const router = createRouter({
   routes,
   /**
    * 滚动行为：
-   * - 浏览器前进/后退：恢复到之前的位置（等页面切换动画结束后再恢复）
+   * - 浏览器前进/后退：恢复到之前的位置（使用 Vue 淡入淡出时，等动画结束后再恢复）
    * - 进入新页面：滚动到顶部
    * - 同一页面只改了查询参数（如切换分类标签）：保持当前位置
    */
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) {
+      if (viewTransitionEnabled) return savedPosition
       return new Promise((resolve) => setTimeout(() => resolve(savedPosition), 260))
     }
     if (to.path === from.path) return false
     return { top: 0 }
   },
 })
+
+installViewTransition(router)
 
 /** 每次路由切换后更新浏览器标签页标题 */
 router.afterEach((to) => {

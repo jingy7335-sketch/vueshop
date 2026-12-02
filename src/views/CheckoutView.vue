@@ -150,9 +150,11 @@ const lineTotal = (item) => fromCents(multiplyCents(item.price, item.quantity))
 
       <p class="mock-note">
         <AppIcon name="alert" :size="15" />
-        本订单通过 DummyJSON 的 <code>POST /carts/add</code> 接口模拟提交（返回购物车编号 #{{
-          order.cartId
-        }}）， 服务器不会真正保存数据，也不涉及真实支付。
+        <span>
+          本订单通过 DummyJSON 的 <code>POST /carts/add</code> 接口模拟提交（返回购物车编号 #{{
+            order.cartId
+          }}），服务器不会真正保存数据，也不涉及真实支付。
+        </span>
       </p>
 
       <div class="success-actions">

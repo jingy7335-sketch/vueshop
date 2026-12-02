@@ -4,9 +4,10 @@ import vue from '@vitejs/plugin-vue'
 
 // Vite 配置
 // base：部署到 GitHub Pages 时站点位于 https://<用户名>.github.io/vueshop/，
-// 所以生产构建的资源路径必须带上仓库名前缀；本地开发仍使用根路径 "/"。
-export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/vueshop/' : '/',
+// 所以构建产物（以及用 vite preview 预览构建产物时）的资源路径必须带上仓库名前缀；
+// 本地开发（npm run dev）仍使用根路径 "/"。
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === 'build' || isPreview ? '/vueshop/' : '/',
   plugins: [vue()],
   resolve: {
     alias: {

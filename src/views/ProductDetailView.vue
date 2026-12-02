@@ -30,7 +30,11 @@ const route = useRoute()
 const cart = useCartStore()
 
 const { data: product, loading, error, run: fetchDetail, retry } = useAsync(getProductDetail)
-const { data: relatedRes, loading: relatedLoading, run: fetchRelated } = useAsync(getProductsByCategory)
+const {
+  data: relatedRes,
+  loading: relatedLoading,
+  run: fetchRelated,
+} = useAsync(getProductsByCategory)
 
 const activeImage = ref(0)
 const quantity = ref(1)
@@ -51,7 +55,9 @@ watch(
 )
 
 const notFound = computed(() => error.value?.status === 404)
-const categoryName = computed(() => (product.value ? getCategoryName(product.value.category) : '分类'))
+const categoryName = computed(() =>
+  product.value ? getCategoryName(product.value.category) : '分类',
+)
 const images = computed(() => {
   const p = product.value
   if (!p) return []
@@ -84,7 +90,11 @@ watch(remaining, (r) => {
 })
 
 function onOverflow(max) {
-  toast.warning(inCart.value ? `库存 ${stock.value} 件，购物车中已有 ${inCart.value} 件，最多还能加 ${max} 件` : `库存仅剩 ${max} 件`)
+  toast.warning(
+    inCart.value
+      ? `库存 ${stock.value} 件，购物车中已有 ${inCart.value} 件，最多还能加 ${max} 件`
+      : `库存仅剩 ${max} 件`,
+  )
 }
 
 function addToCart() {
@@ -110,7 +120,12 @@ const specs = computed(() => {
     ['品牌', p.brand],
     ['商品编号', p.sku],
     ['重量', p.weight ? `${p.weight} g` : ''],
-    ['尺寸', p.dimensions ? `${p.dimensions.width} × ${p.dimensions.height} × ${p.dimensions.depth} cm` : ''],
+    [
+      '尺寸',
+      p.dimensions
+        ? `${p.dimensions.width} × ${p.dimensions.height} × ${p.dimensions.depth} cm`
+        : '',
+    ],
     ['标签', p.tags?.join(' / ')],
   ].filter(([, v]) => v)
 })
@@ -190,7 +205,11 @@ const specs = computed(() => {
               <RatingStars :value="product.rating" />
               评分 {{ formatRating(product.rating) }}
             </span>
-            <span class="stat" :class="{ low: stock > 0 && stock < 10, out: soldOut }" data-testid="detail-stock">
+            <span
+              class="stat"
+              :class="{ low: stock > 0 && stock < 10, out: soldOut }"
+              data-testid="detail-stock"
+            >
               {{ soldOut ? '已售罄' : `库存 ${stock} 件` }}
               <small v-if="stock > 0 && stock < 10">（库存紧张）</small>
             </span>
@@ -228,9 +247,15 @@ const specs = computed(() => {
           </div>
 
           <ul class="services">
-            <li v-if="product.shippingInformation"><AppIcon name="truck" :size="16" /> {{ product.shippingInformation }}</li>
-            <li v-if="product.warrantyInformation"><AppIcon name="shield" :size="16" /> {{ product.warrantyInformation }}</li>
-            <li v-if="product.returnPolicy"><AppIcon name="rotate-ccw" :size="16" /> {{ product.returnPolicy }}</li>
+            <li v-if="product.shippingInformation">
+              <AppIcon name="truck" :size="16" /> {{ product.shippingInformation }}
+            </li>
+            <li v-if="product.warrantyInformation">
+              <AppIcon name="shield" :size="16" /> {{ product.warrantyInformation }}
+            </li>
+            <li v-if="product.returnPolicy">
+              <AppIcon name="rotate-ccw" :size="16" /> {{ product.returnPolicy }}
+            </li>
           </ul>
         </div>
       </div>

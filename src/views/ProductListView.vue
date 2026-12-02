@@ -50,7 +50,9 @@ function changePage(p) {
 
 function changeSort(value) {
   // 切换排序后回到第 1 页
-  router.push({ query: { ...route.query, sort: value === 'default' ? undefined : value, page: undefined } })
+  router.push({
+    query: { ...route.query, sort: value === 'default' ? undefined : value, page: undefined },
+  })
 }
 
 const hint = computed(() =>

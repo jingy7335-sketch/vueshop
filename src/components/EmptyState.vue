@@ -23,11 +23,27 @@ defineProps({
 
       <!-- 搜索无结果：放大镜 + 问号 -->
       <g v-if="type === 'search'">
-        <rect x="64" y="40" width="70" height="86" rx="8" fill="#fff" stroke="#bcd0f9" stroke-width="2" />
-        <path d="M76 58h46M76 72h34M76 86h40" stroke="#dbe6fd" stroke-width="5" stroke-linecap="round" />
+        <rect
+          x="64"
+          y="40"
+          width="70"
+          height="86"
+          rx="8"
+          fill="#fff"
+          stroke="#bcd0f9"
+          stroke-width="2"
+        />
+        <path
+          d="M76 58h46M76 72h34M76 86h40"
+          stroke="#dbe6fd"
+          stroke-width="5"
+          stroke-linecap="round"
+        />
         <circle cx="132" cy="92" r="22" fill="#fff" stroke="#2563eb" stroke-width="6" />
         <path d="m148 108 18 18" stroke="#2563eb" stroke-width="8" stroke-linecap="round" />
-        <text x="132" y="100" text-anchor="middle" font-size="22" font-weight="700" fill="#2563eb">?</text>
+        <text x="132" y="100" text-anchor="middle" font-size="22" font-weight="700" fill="#2563eb">
+          ?
+        </text>
       </g>
 
       <!-- 购物车为空 -->
@@ -56,12 +72,26 @@ defineProps({
           stroke-width="6"
           stroke-linejoin="round"
         />
-        <path d="M95 72c0-6 4-10 10-10" stroke="#bcd0f9" stroke-width="5" stroke-linecap="round" fill="none" />
+        <path
+          d="M95 72c0-6 4-10 10-10"
+          stroke="#bcd0f9"
+          stroke-width="5"
+          stroke-linecap="round"
+          fill="none"
+        />
       </g>
 
       <!-- 404 -->
       <g v-else-if="type === 'notfound'">
-        <text x="110" y="96" text-anchor="middle" font-size="52" font-weight="800" fill="#2563eb" letter-spacing="2">
+        <text
+          x="110"
+          y="96"
+          text-anchor="middle"
+          font-size="52"
+          font-weight="800"
+          fill="#2563eb"
+          letter-spacing="2"
+        >
           404
         </text>
         <path d="M70 112h80" stroke="#bcd0f9" stroke-width="5" stroke-linecap="round" />
@@ -69,8 +99,20 @@ defineProps({
 
       <!-- 通用：空盒子 -->
       <g v-else>
-        <path d="M70 62 110 44l40 18v44l-40 18-40-18Z" fill="#fff" stroke="#2563eb" stroke-width="5" stroke-linejoin="round" />
-        <path d="m70 62 40 18 40-18M110 80v44" fill="none" stroke="#2563eb" stroke-width="5" stroke-linejoin="round" />
+        <path
+          d="M70 62 110 44l40 18v44l-40 18-40-18Z"
+          fill="#fff"
+          stroke="#2563eb"
+          stroke-width="5"
+          stroke-linejoin="round"
+        />
+        <path
+          d="m70 62 40 18 40-18M110 80v44"
+          fill="none"
+          stroke="#2563eb"
+          stroke-width="5"
+          stroke-linejoin="round"
+        />
       </g>
     </svg>
 

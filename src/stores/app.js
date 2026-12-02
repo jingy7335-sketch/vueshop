@@ -42,5 +42,13 @@ export const useAppStore = defineStore('app', () => {
     storage.set(STORAGE_KEYS.DATA_MODE, mode)
   }
 
-  return { dataMode, lockedByEnv, dataSource, fallbackReason, usingMock, markDataSource, setDataMode }
+  return {
+    dataMode,
+    lockedByEnv,
+    dataSource,
+    fallbackReason,
+    usingMock,
+    markDataSource,
+    setDataMode,
+  }
 })

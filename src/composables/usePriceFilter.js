@@ -21,7 +21,10 @@ export function usePriceFilter(source) {
 
   /** 应用筛选：空值表示不限；最小值大于最大值时自动交换 */
   function apply({ min: lo, max: hi }) {
-    const parse = (v) => (v === '' || v === null || v === undefined || Number.isNaN(Number(v)) ? null : Math.max(0, Number(v)))
+    const parse = (v) =>
+      v === '' || v === null || v === undefined || Number.isNaN(Number(v))
+        ? null
+        : Math.max(0, Number(v))
     let a = parse(lo)
     let b = parse(hi)
     if (a !== null && b !== null && a > b) [a, b] = [b, a]

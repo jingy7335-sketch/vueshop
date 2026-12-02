@@ -32,7 +32,10 @@ export function getProducts({ limit = 12, skip = 0, sortBy, order } = {}) {
  * ② 关键词搜索  GET /products/search?q=phone
  * limit=0 表示一次取回全部结果（DummyJSON 规则），方便在结果里按分类、价格二次筛选
  */
-export function searchProducts(q, { limit = 0, skip = 0, sortBy, order, select = LIST_FIELDS, signal } = {}) {
+export function searchProducts(
+  q,
+  { limit = 0, skip = 0, sortBy, order, select = LIST_FIELDS, signal } = {},
+) {
   return request.get('/products/search', {
     params: cleanParams({ q, limit, skip, sortBy, order, select }),
     signal,

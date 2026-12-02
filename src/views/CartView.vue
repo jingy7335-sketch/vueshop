@@ -25,7 +25,10 @@ function changeQuantity(item, qty) {
 
 /** 数量减到 0 时的二次确认 */
 async function confirmRemove(item) {
-  const ok = await confirmDialog(`商品数量已经是 1 件，确定要把「${item.title}」从购物车中删除吗？`, '删除商品')
+  const ok = await confirmDialog(
+    `商品数量已经是 1 件，确定要把「${item.title}」从购物车中删除吗？`,
+    '删除商品',
+  )
   if (ok) {
     cart.removeItem(item.id)
     toast.success('已从购物车删除')
@@ -65,7 +68,12 @@ const subtotal = (item) => fromCents(multiplyCents(item.price, item.quantity))
 
     <section v-else class="cart-card card">
       <TransitionGroup tag="ul" name="row" class="cart-list">
-        <li v-for="item in cart.items" :key="item.id" class="cart-row" :data-testid="`cart-row-${item.id}`">
+        <li
+          v-for="item in cart.items"
+          :key="item.id"
+          class="cart-row"
+          :data-testid="`cart-row-${item.id}`"
+        >
           <RouterLink :to="`/product/${item.id}`" class="row-image">
             <ProductImage :src="item.thumbnail" :alt="item.title" />
           </RouterLink>
@@ -106,7 +114,11 @@ const subtotal = (item) => fromCents(multiplyCents(item.price, item.quantity))
           <span class="total" data-testid="cart-total-price">
             合计 <PriceText :value="cart.totalPrice" size="lg" />
           </span>
-          <button type="button" class="btn btn-primary checkout-btn" @click="router.push('/checkout')">
+          <button
+            type="button"
+            class="btn btn-primary checkout-btn"
+            @click="router.push('/checkout')"
+          >
             模拟结算
           </button>
         </div>

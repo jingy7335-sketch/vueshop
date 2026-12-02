@@ -51,8 +51,8 @@
 
   /* 字体 */
   --font-family:
-    'PingFang SC', 'Noto Sans SC', 'Source Han Sans SC', 'Microsoft YaHei', system-ui, -apple-system,
-    'Segoe UI', sans-serif;
+    'PingFang SC', 'Noto Sans SC', 'Source Han Sans SC', 'Microsoft YaHei', system-ui,
+    -apple-system, 'Segoe UI', sans-serif;
   --font-number: 'DIN Alternate', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
 
   /* 动效 */

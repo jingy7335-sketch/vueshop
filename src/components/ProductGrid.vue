@@ -36,7 +36,11 @@ defineEmits(['retry'])
   </div>
 
   <!-- 2. 请求失败：错误卡片 + 重试 -->
-  <ErrorState v-else-if="error && !products.length" :message="error.message" @retry="$emit('retry')" />
+  <ErrorState
+    v-else-if="error && !products.length"
+    :message="error.message"
+    @retry="$emit('retry')"
+  />
 
   <!-- 3. 没有数据：空状态（父组件可以通过 empty 插槽自定义） -->
   <slot v-else-if="!products.length" name="empty">

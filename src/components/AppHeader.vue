@@ -77,7 +77,9 @@ const favoriteActive = computed(() => route.path === '/favorites')
           title="我的收藏"
         >
           <AppIcon name="heart" :size="20" :filled="favoriteActive" />
-          <span v-if="favorites.count" class="fav-badge">{{ favorites.count > 99 ? '99+' : favorites.count }}</span>
+          <span v-if="favorites.count" class="fav-badge">{{
+            favorites.count > 99 ? '99+' : favorites.count
+          }}</span>
         </RouterLink>
       </div>
     </div>

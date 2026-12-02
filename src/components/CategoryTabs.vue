@@ -21,7 +21,9 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 
 const expanded = ref(false)
-const canCollapse = computed(() => props.collapsible && props.categories.length > props.collapsedCount)
+const canCollapse = computed(
+  () => props.collapsible && props.categories.length > props.collapsedCount,
+)
 
 /** 收起状态下只显示前 n 个；如果选中的分类在后面，也把它显示出来 */
 const visibleCategories = computed(() => {
@@ -68,7 +70,12 @@ function select(slug) {
         {{ c.name }}
         <span v-if="c.count !== undefined" class="count">{{ c.count }}</span>
       </button>
-      <button v-if="canCollapse" type="button" class="pill pill-toggle" @click="expanded = !expanded">
+      <button
+        v-if="canCollapse"
+        type="button"
+        class="pill pill-toggle"
+        @click="expanded = !expanded"
+      >
         {{ expanded ? '收起' : `更多分类 (${categories.length - collapsedCount})` }}
         <AppIcon name="chevron-down" :size="14" :class="{ flipped: expanded }" />
       </button>

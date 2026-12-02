@@ -16,7 +16,14 @@ const toTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
 <template>
   <Transition name="fade-up">
-    <button v-if="visible" type="button" class="back-to-top" aria-label="回到顶部" title="回到顶部" @click="toTop">
+    <button
+      v-if="visible"
+      type="button"
+      class="back-to-top"
+      aria-label="回到顶部"
+      title="回到顶部"
+      @click="toTop"
+    >
       <AppIcon name="arrow-up" :size="20" />
     </button>
   </Transition>

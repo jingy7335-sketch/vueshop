@@ -15,9 +15,7 @@ const text = computed(() => formatAmount(props.value))
 </script>
 
 <template>
-  <span class="price-text" :class="`price-${size}`">
-    <span class="symbol">¥</span>{{ text }}
-  </span>
+  <span class="price-text" :class="`price-${size}`"> <span class="symbol">¥</span>{{ text }} </span>
 </template>
 
 <style scoped>

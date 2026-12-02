@@ -53,7 +53,13 @@ function jump() {
 
 <template>
   <nav v-if="total > 0" class="pagination" aria-label="分页">
-    <button type="button" class="pager-btn" :disabled="modelValue <= 1" aria-label="上一页" @click="go(modelValue - 1)">
+    <button
+      type="button"
+      class="pager-btn"
+      :disabled="modelValue <= 1"
+      aria-label="上一页"
+      @click="go(modelValue - 1)"
+    >
       <AppIcon name="chevron-left" :size="16" />
     </button>
 
@@ -84,7 +90,13 @@ function jump() {
     <span class="summary">共 {{ total }} 件，第 {{ modelValue }}/{{ totalPages }} 页</span>
     <label class="jump">
       跳至
-      <input v-model="jumpValue" class="jump-input" inputmode="numeric" aria-label="跳转页码" @keydown.enter="jump" />
+      <input
+        v-model="jumpValue"
+        class="jump-input"
+        inputmode="numeric"
+        aria-label="跳转页码"
+        @keydown.enter="jump"
+      />
       页
     </label>
   </nav>

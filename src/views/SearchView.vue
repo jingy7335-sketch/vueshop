@@ -42,7 +42,9 @@ const resultCategories = computed(() => {
 
 /** 第一步：按分类筛选 */
 const categoryFiltered = computed(() =>
-  activeCategory.value ? products.value.filter((p) => p.category === activeCategory.value) : products.value,
+  activeCategory.value
+    ? products.value.filter((p) => p.category === activeCategory.value)
+    : products.value,
 )
 
 /** 第二步：按价格区间筛选 */
@@ -97,7 +99,13 @@ function clearFilters() {
         title="请输入要搜索的商品名称"
         description="在页面顶部的搜索框输入关键词，按回车或点击放大镜即可搜索"
       >
-        <button v-for="w in HOT_KEYWORDS" :key="w" type="button" class="btn btn-outline btn-sm" @click="searchFor(w)">
+        <button
+          v-for="w in HOT_KEYWORDS"
+          :key="w"
+          type="button"
+          class="btn btn-outline btn-sm"
+          @click="searchFor(w)"
+        >
           {{ w }}
         </button>
       </EmptyState>
@@ -109,7 +117,9 @@ function clearFilters() {
           搜索结果：<span class="keyword">{{ keyword }}</span>
         </h1>
         <span v-if="!loading && !error" class="total" data-testid="search-total">
-          共找到 {{ total }} 件商品<template v-if="filtering">，筛选后 {{ visibleProducts.length }} 件</template>
+          共找到 {{ total }} 件商品<template v-if="filtering"
+            >，筛选后 {{ visibleProducts.length }} 件</template
+          >
         </span>
       </header>
 
@@ -139,7 +149,9 @@ function clearFilters() {
             title="当前筛选条件下没有商品"
             description="试试切换分类或放宽价格区间"
           >
-            <button type="button" class="btn btn-primary" @click="clearFilters">清除筛选条件</button>
+            <button type="button" class="btn btn-primary" @click="clearFilters">
+              清除筛选条件
+            </button>
           </EmptyState>
           <!-- 接口返回 0 条结果 -->
           <EmptyState

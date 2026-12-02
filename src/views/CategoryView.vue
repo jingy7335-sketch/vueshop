@@ -21,8 +21,12 @@ import AppIcon from '@/components/AppIcon.vue'
 
 const route = useRoute()
 const router = useRouter()
-const { categories, loading: categoriesLoading, error: categoriesError, reload: reloadCategories } =
-  useCategories()
+const {
+  categories,
+  loading: categoriesLoading,
+  error: categoriesError,
+  reload: reloadCategories,
+} = useCategories()
 
 const slug = computed(() => String(route.params.slug || ''))
 const sort = computed(() => normalizeSort(route.query.sort))
@@ -48,7 +52,10 @@ watch(slug, () => resetPrice())
 watch([slug, sort], () => load(1), { immediate: true })
 
 function selectCategory(value) {
-  router.push({ path: `/category/${value}`, query: route.query.sort ? { sort: route.query.sort } : {} })
+  router.push({
+    path: `/category/${value}`,
+    query: route.query.sort ? { sort: route.query.sort } : {},
+  })
 }
 
 function changeSort(value) {
@@ -83,7 +90,9 @@ const hint = computed(() =>
       <header class="panel-header">
         <div>
           <h2>{{ currentName }}</h2>
-          <p v-if="current && current.enName !== currentName" class="en-name">{{ current.enName }}</p>
+          <p v-if="current && current.enName !== currentName" class="en-name">
+            {{ current.enName }}
+          </p>
         </div>
         <span v-if="!loading && !error" class="total">共 {{ total }} 件商品</span>
       </header>

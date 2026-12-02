@@ -65,7 +65,8 @@ export const useCartStore = defineStore('cart', () => {
    */
   function addItem(product, quantity = 1) {
     const qty = Math.floor(Number(quantity))
-    if (!product || !Number.isFinite(qty) || qty <= 0) return { ok: false, added: 0, reason: 'invalid' }
+    if (!product || !Number.isFinite(qty) || qty <= 0)
+      return { ok: false, added: 0, reason: 'invalid' }
 
     const stock =
       typeof product.stock === 'number' && Number.isFinite(product.stock) ? product.stock : Infinity

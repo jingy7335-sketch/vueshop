@@ -33,7 +33,11 @@ function quickAdd() {
 </script>
 
 <template>
-  <article class="product-card" :style="{ '--i': index % 12 }" :data-testid="`product-${product.id}`">
+  <article
+    class="product-card"
+    :style="{ '--i': index % 12 }"
+    :data-testid="`product-${product.id}`"
+  >
     <RouterLink :to="`/product/${product.id}`" class="card-link" :aria-label="product.title" />
 
     <div class="thumb-wrap">

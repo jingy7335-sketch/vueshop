@@ -36,7 +36,11 @@ watch(
       @error="status = 'error'"
     />
     <div v-if="status !== 'loaded'" class="placeholder" aria-hidden="true">
-      <AppIcon :name="status === 'error' ? 'image' : 'package'" :size="iconSize" :stroke-width="1.5" />
+      <AppIcon
+        :name="status === 'error' ? 'image' : 'package'"
+        :size="iconSize"
+        :stroke-width="1.5"
+      />
     </div>
   </div>
 </template>

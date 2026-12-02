@@ -1,0 +1,97 @@
+# VueShop —— 基于 Vue3 的在线商城前端
+
+《综合课程设计I》课程项目。纯前端单页应用，商品数据来自 [DummyJSON](https://dummyjson.com/docs/products) 模拟接口，不包含后端。
+
+> 价格为 DummyJSON 返回的模拟数值，页面统一以 ¥ 显示；"提交订单"调用的是 DummyJSON 的模拟写入接口，不涉及真实支付。
+
+## 功能
+
+| 页面 | 路由 | 主要功能 |
+| --- | --- | --- |
+| 首页 | `/` | 横幅、分类标签筛选、商品卡片网格、加载更多 |
+| 全部商品 | `/products` | 分页（页码 + 跳转）、按价格 / 评分排序、价格区间筛选 |
+| 分类浏览 | `/category/:slug` | 24 个分类切换、排序、价格区间筛选 |
+| 搜索结果 | `/search?q=` | 关键词搜索、结果按分类统计与筛选、排序、价格筛选、无结果提示 |
+| 商品详情 | `/product/:id` | 图片切换、描述、评分、库存、数量选择（不超过库存）、加入购物车、收藏、评价、同类推荐 |
+| 购物车 | `/cart` | 修改数量、删除（减到 0 二次确认）、清空、合计金额、LocalStorage 持久化 |
+| 收藏夹 | `/favorites` | 收藏列表、全部加入购物车、LocalStorage 持久化 |
+| 确认订单 | `/checkout` | 订单摘要、收货信息表单校验、模拟提交（`POST /carts/add`）、订单号 |
+| 404 | 其他路径 | 页面不存在提示 |
+
+通用交互：顶栏搜索（回车 / 点击搜索，300ms 防抖联想）、加载骨架屏、无结果空状态、请求失败错误卡片（含重试按钮）、加入购物车提示与角标跳动、离线降级提示。
+
+## 技术栈
+
+Node.js 24 LTS · Vite 8 · Vue 3.5（Composition API，`<script setup>`）· Vue Router 5 · Pinia 4 · Axios · Element Plus（仅用 Message / MessageBox）· Vitest · Playwright · ESLint + Prettier
+
+## 快速开始
+
+```bash
+npm install          # 安装依赖
+npm run dev          # 启动开发服务器 http://localhost:5173
+npm run build        # 生产构建，输出到 dist/
+npm run preview      # 本地预览构建结果 http://localhost:4173/vueshop/
+```
+
+## 测试
+
+```bash
+npm test             # Vitest 单元测试（购物车 Store、收藏、分页逻辑、本地模拟接口、工具函数）
+npm run test:e2e     # Playwright 端到端测试（自动启动 dev 服务器，使用本机 Chrome）
+npm run lint         # ESLint 代码检查
+```
+
+## 离线模式（演示保底）
+
+所有请求都经过 `src/api/request.js` 的 Axios 拦截器，数据源有三种模式：
+
+| 模式 | 行为 | 切换方式 |
+| --- | --- | --- |
+| `auto`（默认） | 在线优先；断网、超时（8 秒）或服务器 5xx 时自动改用本地数据，左下角提示"当前为离线演示数据" | 默认 |
+| `online` | 只用在线接口，失败时显示错误卡片和"重试"按钮 | 页面底部"数据源"下拉框 |
+| `offline` | 完全不访问网络，所有数据来自 `src/mock/*.json` | `npm run dev:offline`，或页面底部"数据源"下拉框 |
+
+- 环境变量：`.env` 中的 `VITE_DATA_MODE=auto|online|offline`、`VITE_REQUEST_TIMEOUT=8000`、`VITE_API_BASE_URL`。
+- `npm run dev:offline` 会加载 `.env.offline`，此时页面底部的开关被锁定。
+- 本地数据由 `npm run mock:fetch` 从 DummyJSON 抓取（194 件商品 + 24 个分类），`src/api/mockServer.js` 按 DummyJSON 的规则在本地模拟分页、搜索、排序、分类、详情和 `POST /carts/add`。
+- 离线时商品图片（CDN）可能无法显示，会自动显示浅蓝色占位图标。
+
+## 目录结构
+
+```
+src/
+  api/          request.js（Axios 实例、拦截器、离线降级）、product.js、cart.js、mockServer.js
+  stores/       cart.js、favorites.js、app.js（Pinia）
+  composables/  useAsync.js、useProducts.js、useCategories.js、usePriceFilter.js
+  components/   AppHeader、SearchBox、CategoryTabs、ProductCard、ProductGrid、Pagination、
+                QuantityStepper、Skeleton、EmptyState、ErrorState、Breadcrumb、FilterBar …
+  views/        HomeView、ProductListView、CategoryView、SearchView、ProductDetailView、
+                CartView、FavoritesView、CheckoutView、NotFoundView
+  router/       index.js（Hash 模式、懒加载、标题、滚动行为、结算页守卫）
+  utils/        format.js、categoryMap.js、storage.js、sort.js、validate.js、debounce.js、feedback.js
+  styles/       variables.css（CSS 变量）、base.css
+  mock/         products.json、categories.json（离线数据）
+tests/
+  unit/         Vitest 单元测试
+  e2e/          Playwright 端到端测试
+```
+
+## 部署到 GitHub Pages
+
+1. 仓库名为 `vueshop`（`vite.config.js` 中 `base: '/vueshop/'` 与之对应）。
+2. 推送到 `main` 分支后，`.github/workflows/deploy.yml` 自动执行：安装依赖 → 单元测试 → 构建 → 发布。
+3. 首次部署前在仓库 **Settings → Pages → Source** 选择 **GitHub Actions**。
+4. 访问地址：`https://<GitHub 用户名>.github.io/vueshop/`
+
+路由使用 Hash 模式（`/#/product/1`），GitHub Pages 上刷新任何页面都不会 404。
+
+## 接口
+
+| 接口 | 用途 |
+| --- | --- |
+| `GET /products?limit=12&skip=0` | 商品分页列表（支持 `sortBy` / `order` / `select`） |
+| `GET /products/search?q=phone` | 关键词搜索 |
+| `GET /products/categories` | 分类列表，返回 `[{ slug, name, url }]` |
+| `GET /products/category/{slug}` | 按分类获取商品 |
+| `GET /products/{id}` | 商品详情 |
+| `POST /carts/add` | 模拟提交订单（DummyJSON 不会真正保存） |

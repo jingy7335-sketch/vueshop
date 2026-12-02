@@ -10,8 +10,8 @@ import { AxiosError } from 'axios'
 import products from '@/mock/products.json'
 import categories from '@/mock/categories.json'
 
-/** 模拟网络延迟（毫秒），让骨架屏等加载状态在离线时也能看到 */
-const MOCK_LATENCY = 300
+/** 模拟网络延迟（毫秒），让骨架屏等加载状态在离线时也能看到；单元测试中设为 0 */
+export const mockOptions = { latency: 300 }
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -101,7 +101,7 @@ function addCart(rawBody) {
  * @param {import('axios').InternalAxiosRequestConfig} config
  */
 export async function resolveMock(config) {
-  await delay(MOCK_LATENCY)
+  await delay(mockOptions.latency)
   const method = (config.method || 'get').toLowerCase()
   const url = new URL(config.url || '/', 'http://mock.local')
   const params = { ...Object.fromEntries(url.searchParams), ...(config.params || {}) }

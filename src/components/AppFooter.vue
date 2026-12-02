@@ -31,12 +31,15 @@ const mode = computed({
         <p>综合课程设计I · 基于 Vue3 的在线商城前端设计与实现</p>
       </div>
       <p class="note">
-        商品数据来自 DummyJSON 模拟接口，价格为接口返回的模拟数值（统一以 ¥ 显示）；下单为模拟提交，不涉及真实支付。
+        商品数据来自 DummyJSON 模拟接口，价格为接口返回的模拟数值（统一以 ¥
+        显示）；下单为模拟提交，不涉及真实支付。
       </p>
       <label class="data-mode">
         <span>数据源</span>
         <select v-model="mode" :disabled="app.lockedByEnv" data-testid="data-mode">
-          <option v-for="opt in modeOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+          <option v-for="opt in modeOptions" :key="opt.value" :value="opt.value">
+            {{ opt.label }}
+          </option>
         </select>
         <small v-if="app.lockedByEnv">（已由环境变量锁定）</small>
       </label>

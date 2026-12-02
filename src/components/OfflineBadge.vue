@@ -10,13 +10,21 @@ const app = useAppStore()
 const forced = computed(() => app.dataMode === DATA_MODES.OFFLINE)
 const visible = computed(() => app.usingMock || forced.value)
 const detail = computed(() =>
-  forced.value ? '已开启离线模式，数据读取自本地 src/mock' : `${app.fallbackReason || '网络异常'}，已自动切换为本地数据`,
+  forced.value
+    ? '已开启离线模式，数据读取自本地 src/mock'
+    : `${app.fallbackReason || '网络异常'}，已自动切换为本地数据`,
 )
 </script>
 
 <template>
   <Transition name="badge">
-    <div v-if="visible" class="offline-badge" role="status" :title="detail" data-testid="offline-badge">
+    <div
+      v-if="visible"
+      class="offline-badge"
+      role="status"
+      :title="detail"
+      data-testid="offline-badge"
+    >
       <span class="dot" />
       <AppIcon name="database" :size="16" />
       <span class="text">当前为离线演示数据</span>

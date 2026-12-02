@@ -187,7 +187,12 @@ onBeforeUnmount(() => {
             @mouseenter="activeIndex = i"
             @click="goDetail(item)"
           >
-            <ProductImage class="suggest-thumb" :src="item.thumbnail" :alt="item.title" :icon-size="16" />
+            <ProductImage
+              class="suggest-thumb"
+              :src="item.thumbnail"
+              :alt="item.title"
+              :icon-size="16"
+            />
             <span class="suggest-title">
               <template v-for="(part, j) in highlight(item.title, keyword)" :key="j">
                 <mark v-if="part.hit">{{ part.text }}</mark>

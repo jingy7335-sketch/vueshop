@@ -28,13 +28,14 @@ const activeCategory = computed(() => (typeof route.query.cat === 'string' ? rou
  * 全部商品 → GET /products?limit=12&skip=n
  * 某个分类 → GET /products/category/{slug}?limit=12&skip=n
  */
-const { products, total, loading, loadingMore, error, hasMore, load, loadMore, retry } = useProducts(
-  ({ limit, skip }) =>
-    activeCategory.value
-      ? getProductsByCategory(activeCategory.value, { limit, skip })
-      : getProducts({ limit, skip }),
-  { pageSize: PAGE_SIZE },
-)
+const { products, total, loading, loadingMore, error, hasMore, load, loadMore, retry } =
+  useProducts(
+    ({ limit, skip }) =>
+      activeCategory.value
+        ? getProductsByCategory(activeCategory.value, { limit, skip })
+        : getProducts({ limit, skip }),
+    { pageSize: PAGE_SIZE },
+  )
 
 // 分类变化（包括首次进入页面）→ 从第 1 页重新加载
 watch(activeCategory, () => load(1), { immediate: true })

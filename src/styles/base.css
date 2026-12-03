@@ -272,11 +272,16 @@ ol {
   border-radius: var(--radius-lg) !important;
 }
 
+/*
+ * 系统开启"减少动态效果"时：动画瞬间完成。
+ * 注意要同时把循环次数改成 1：如果只缩短时长，infinite 的动画会每帧跳到不同位置，反而闪烁。
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

@@ -6,6 +6,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import OfflineBadge from '@/components/OfflineBadge.vue'
 import BackToTop from '@/components/BackToTop.vue'
+import AmbientBackground from '@/components/AmbientBackground.vue'
 import { viewTransitionEnabled } from '@/router/viewTransition'
 
 /**
@@ -17,6 +18,7 @@ const CACHED_VIEWS = ['HomeView', 'ProductListView', 'CategoryView', 'SearchView
 
 <template>
   <div class="app-layout">
+    <AmbientBackground />
     <AppHeader />
     <main class="app-main">
       <!--
@@ -43,6 +45,8 @@ const CACHED_VIEWS = ['HomeView', 'ProductListView', 'CategoryView', 'SearchView
 
 <style scoped>
 .app-layout {
+  position: relative;
+  isolation: isolate; /* 新建层叠上下文，让动态背景（z-index: -1）垫在内容下面而不是 body 下面 */
   display: flex;
   flex-direction: column;
   min-height: 100vh;

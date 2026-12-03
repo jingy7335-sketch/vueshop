@@ -23,6 +23,7 @@
 体验细节：
 - **页面过渡**：支持 View Transitions API 的浏览器（Chrome / Edge 111+）中，点击商品卡片时小图平滑放大成详情大图，返回时反向收回；不支持的浏览器自动退回为淡入淡出。
 - **预览数据**：从卡片进入详情页时，先用卡片上的标题、价格、缩略图渲染，完整详情返回后再补全。
+- **动态背景**：首页横幅里的彩色光斑缓慢漂移并叠加颗粒质感；全站页面顶部有极淡的蓝紫柔光和渐隐点阵；鼠标在商品区移动时，卡片边框沿鼠标位置发光。动画只改变 `transform` / `opacity`，系统开启"减少动态效果"时自动静止。
 - **列表缓存**：首页、全部商品、分类、搜索结果页使用 `<KeepAlive>` 缓存，从详情页返回时保留加载进度、筛选条件和滚动位置。
 
 ## 技术栈
@@ -67,7 +68,7 @@ npm run lint         # ESLint 代码检查
 src/
   api/          request.js（Axios 实例、拦截器、离线降级）、product.js、cart.js、mockServer.js
   stores/       cart.js、favorites.js、history.js（最近浏览 / 搜索历史）、app.js（Pinia）
-  composables/  useAsync.js、useProducts.js、useCategories.js、usePriceFilter.js、
+  composables/  useAsync.js、useProducts.js、useCategories.js、usePriceFilter.js、useSpotlight.js（鼠标聚光）、
                 useViewRoute.js（KeepAlive 页面的路由快照）、useProductHero.js（预览数据与过渡）
   components/   AppHeader、SearchBox、CategoryTabs、ProductCard、ProductGrid、Pagination、
                 QuantityStepper、Skeleton、EmptyState、ErrorState、Breadcrumb、FilterBar …

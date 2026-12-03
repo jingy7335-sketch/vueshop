@@ -81,9 +81,11 @@ const loadMoreError = computed(() => error.value && products.value.length > 0)
           <span>个商品分类</span>
         </RouterLink>
       </div>
-      <span class="deco deco-1" />
-      <span class="deco deco-2" />
-      <span class="deco deco-3" />
+      <!-- 动态背景：3 团模糊色块缓慢漂移（极光）+ 一层细颗粒噪点 -->
+      <span class="aurora aurora-1" aria-hidden="true" />
+      <span class="aurora aurora-2" aria-hidden="true" />
+      <span class="aurora aurora-3" aria-hidden="true" />
+      <span class="grain" aria-hidden="true" />
     </section>
 
     <!-- 分类标签 -->
@@ -137,15 +139,16 @@ const loadMoreError = computed(() => error.value && products.value.length > 0)
   min-height: 122px;
   padding: 26px 38px;
   overflow: hidden;
+  isolation: isolate; /* 色块和噪点的层叠只在横幅内部计算 */
   color: #fff;
-  background: linear-gradient(110deg, #2563eb 0%, #2563eb 55%, #3b7bf6 100%);
+  background: linear-gradient(115deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%);
   border-radius: var(--radius-banner);
   box-shadow: 0 16px 32px -20px rgba(37, 99, 235, 0.8);
 }
 
 .banner-text {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .banner h1 {
@@ -162,7 +165,7 @@ const loadMoreError = computed(() => error.value && products.value.length > 0)
 
 .banner-stats {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   gap: 14px;
 }
@@ -195,33 +198,82 @@ const loadMoreError = computed(() => error.value && products.value.length > 0)
   opacity: 0.88;
 }
 
-/* 横幅装饰圆 */
-.deco {
+/*
+ * 横幅极光：3 团模糊的彩色圆在横幅里缓慢漂移、缩放。
+ * 只改变 transform，浏览器交给 GPU 合成，不会触发页面重新排版，几乎不占性能。
+ */
+.aurora {
   position: absolute;
+  z-index: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
+  filter: blur(44px);
+  opacity: 0.75;
+  pointer-events: none;
+  will-change: transform;
 }
 
-.deco-1 {
+.aurora-1 {
+  width: 380px;
+  height: 380px;
+  left: 6%;
+  top: -190px;
+  background: #60a5fa;
+  animation: aurora-1 14s ease-in-out infinite alternate;
+}
+
+.aurora-2 {
+  width: 320px;
+  height: 320px;
+  right: 22%;
+  bottom: -210px;
+  background: #818cf8;
+  animation: aurora-2 18s ease-in-out infinite alternate;
+}
+
+.aurora-3 {
   width: 260px;
   height: 260px;
   right: -60px;
-  top: -150px;
+  top: -120px;
+  background: #22d3ee;
+  opacity: 0.55;
+  animation: aurora-3 11s ease-in-out infinite alternate;
 }
 
-.deco-2 {
-  width: 160px;
-  height: 160px;
-  right: 280px;
-  bottom: -110px;
+@keyframes aurora-1 {
+  to {
+    transform: translate(220px, 60px) scale(1.2);
+  }
 }
 
-.deco-3 {
-  width: 56px;
-  height: 56px;
-  left: 46%;
-  top: 14px;
-  background: rgba(255, 255, 255, 0.1);
+@keyframes aurora-2 {
+  to {
+    transform: translate(-260px, -40px) scale(0.85);
+  }
+}
+
+@keyframes aurora-3 {
+  to {
+    transform: translate(-140px, 70px) scale(1.25);
+  }
+}
+
+/* 颗粒噪点：用 SVG 的 feTurbulence 滤镜生成噪声图，以 overlay 方式叠在色块上，增加质感 */
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.28;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* 系统开启"减少动态效果"时：色块停在原位，不再漂移 */
+@media (prefers-reduced-motion: reduce) {
+  .aurora {
+    animation: none;
+  }
 }
 
 .load-more {

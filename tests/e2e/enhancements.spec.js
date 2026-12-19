@@ -46,11 +46,11 @@ test.describe('体验优化', () => {
     await expect(page.getByTestId('detail-title')).toHaveText('Calvin Klein CK One 香水')
 
     const recentOnDetail = page.getByTestId('recently-viewed')
-    await expect(recentOnDetail.locator('.recent-name')).toHaveText(['Essence 公主睫毛膏'])
+    await expect(recentOnDetail.locator('.product-card .title')).toHaveText(['Essence 公主睫毛膏'])
 
     await page.goto('/#/cart')
     await page.reload()
-    await expect(page.getByTestId('recently-viewed').locator('.recent-name')).toHaveText([
+    await expect(page.getByTestId('recently-viewed').locator('.product-card .title')).toHaveText([
       'Calvin Klein CK One 香水',
       'Essence 公主睫毛膏',
     ])

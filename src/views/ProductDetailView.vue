@@ -98,10 +98,15 @@ const breadcrumb = computed(() => [
   { label: '商品详情' },
 ])
 
-/** 同分类的其他商品，最多 6 个 */
-const related = computed(() =>
-  (relatedRes.value?.products || []).filter((p) => p.id !== display.value?.id).slice(0, 6),
-)
+/**
+ * 同分类的其他商品：取 6 个或 3 个，让每一行刚好排满（桌面端网格是一行 3 个）
+ * 例如分类里只剩 4 件时取 3 件，避免出现"3 + 1"、最后一张单独一行
+ */
+const related = computed(() => {
+  const list = (relatedRes.value?.products || []).filter((p) => p.id !== display.value?.id)
+  const count = list.length >= 6 ? 6 : list.length >= 3 ? 3 : list.length
+  return list.slice(0, count)
+})
 
 // ---------- 库存与加购 ----------
 const stock = computed(() => display.value?.stock ?? 0)
@@ -673,6 +678,13 @@ const specs = computed(() => {
 
 .no-review {
   color: var(--color-text-secondary);
+}
+
+/* 平板宽度网格变成一行 2 个：只有 3 件时隐藏第 3 件，同样不留单独一张 */
+@media (max-width: 1100px) {
+  .related :deep(.product-card:nth-child(3):last-child) {
+    display: none;
+  }
 }
 
 .related {

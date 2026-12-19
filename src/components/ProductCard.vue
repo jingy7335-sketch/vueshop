@@ -193,7 +193,8 @@ function quickAdd() {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-  padding-right: 28px;
+  /* 右上角收藏按钮宽 32px、距右边 12px，标题右侧留出足够空间，窄屏下也不会被盖住 */
+  padding-right: 38px;
   transition: color var(--transition-fast);
 }
 
@@ -229,28 +230,29 @@ function quickAdd() {
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 1px solid var(--color-primary-soft);
+  border: 1px solid var(--color-border);
   border-radius: 50%;
-  color: var(--color-primary);
+  color: var(--color-text-placeholder);
   background: #fff;
-  opacity: 0;
-  transform: scale(0.85);
   transition:
-    opacity var(--transition-fast),
     transform var(--transition-fast),
     background-color var(--transition-fast),
+    border-color var(--transition-fast),
     color var(--transition-fast);
 }
 
-.product-card:hover .quick-add,
+/* 收藏、加购按钮常驻显示：平时浅色，鼠标移到卡片上时高亮（演示时一眼能看到有这两个功能） */
+.product-card:hover .quick-add:not(:disabled),
 .quick-add:focus-visible {
-  opacity: 1;
-  transform: scale(1);
+  color: var(--color-primary);
+  border-color: var(--color-primary-soft);
 }
 
-.quick-add:hover:not(:disabled) {
+.product-card .quick-add:hover:not(:disabled) {
   color: #fff;
   background: var(--color-primary);
+  border-color: var(--color-primary);
+  transform: scale(1.06);
 }
 
 .quick-add:disabled {
@@ -263,14 +265,18 @@ function quickAdd() {
   position: absolute;
   top: 12px;
   right: 12px;
-  opacity: 0;
-  transition: opacity var(--transition-fast);
 }
 
-.product-card:hover .fav,
-.fav.active,
-.fav:focus-visible {
-  opacity: 1;
+.product-card .fav:not(.active) {
+  color: var(--color-text-placeholder);
+}
+
+.product-card:hover .fav:not(.active) {
+  color: var(--color-text-secondary);
+}
+
+.product-card .fav:not(.active):hover {
+  color: var(--color-price);
 }
 
 /* ---------- 紧凑变体 ---------- */
@@ -320,15 +326,6 @@ function quickAdd() {
     transform: translateY(10px);
   }
   to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* 触屏设备没有 hover，按钮始终显示 */
-@media (hover: none) {
-  .quick-add,
-  .fav {
     opacity: 1;
     transform: none;
   }

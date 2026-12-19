@@ -8,13 +8,23 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import 'element-plus/es/components/message/style/css'
 import 'element-plus/es/components/message-box/style/css'
 
-const base = { offset: 96, grouping: true, duration: 2000 }
+/**
+ * 提示出现的位置：紧贴顶栏下方（顶栏底部 + 4px，桌面端约 84px）
+ * 每次弹出时现量顶栏高度：窄屏下顶栏会换行变高，固定的数字会盖住顶栏或离得太远
+ */
+function topOffset() {
+  const header = typeof document !== 'undefined' ? document.querySelector('.app-header') : null
+  const bottom = header ? header.getBoundingClientRect().bottom : 80
+  return Math.round(Math.max(bottom, 0)) + 4
+}
+
+const base = () => ({ offset: topOffset(), grouping: true, duration: 2000 })
 
 export const toast = {
-  success: (message) => ElMessage({ ...base, type: 'success', message }),
-  warning: (message) => ElMessage({ ...base, type: 'warning', message }),
-  error: (message) => ElMessage({ ...base, type: 'error', message, duration: 3000 }),
-  info: (message) => ElMessage({ ...base, type: 'info', message }),
+  success: (message) => ElMessage({ ...base(), type: 'success', message }),
+  warning: (message) => ElMessage({ ...base(), type: 'warning', message }),
+  error: (message) => ElMessage({ ...base(), type: 'error', message, duration: 3000 }),
+  info: (message) => ElMessage({ ...base(), type: 'info', message }),
 
   /**
    * 带"撤销"按钮的提示：duration 毫秒内点"撤销"会执行 onUndo
@@ -38,7 +48,7 @@ export const toast = {
         '撤销',
       ),
     ])
-    handler = ElMessage({ ...base, grouping: false, type: 'success', message: content, duration })
+    handler = ElMessage({ ...base(), grouping: false, type: 'success', message: content, duration })
     return handler
   },
 }

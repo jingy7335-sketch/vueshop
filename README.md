@@ -62,7 +62,8 @@ npm run lint         # ESLint 代码检查
 - 环境变量：`.env` 中的 `VITE_DATA_MODE=auto|online|offline`、`VITE_REQUEST_TIMEOUT=8000`、`VITE_API_BASE_URL`。
 - `npm run dev:offline` 会加载 `.env.offline`，此时页面底部的开关被锁定。
 - 本地数据由 `npm run mock:fetch` 从 DummyJSON 抓取（194 件商品 + 24 个分类），`src/api/mockServer.js` 按 DummyJSON 的规则在本地模拟分页、搜索、排序、分类、详情和 `POST /carts/add`。
-- 离线时商品图片（CDN）可能无法显示，会自动显示浅蓝色占位图标。
+- 离线图片：`npm run mock:images` 把全部缩略图和每件商品前 2 张详情图（共 504 张，19.5 MB）下载到 `public/mock-images/`（目录结构与 CDN 相同）。离线模式或自动降级时，`src/utils/image.js` 的 `resolveImageUrl` 把图片地址换成 `BASE_URL + mock-images/...`；在线时 CDN 图片加载失败也会自动改用本地图片，仍失败才显示"图片暂不可用"。
+- 页面上只显示"当前为离线演示数据"，接口和文件路径等技术细节用 `console.info` 输出到浏览器控制台。
 
 ## 目录结构
 

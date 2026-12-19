@@ -1,6 +1,6 @@
 <script setup>
 /**
- * 首页：蓝色横幅 + 分类标签 + 商品网格 + "加载更多"
+ * 首页：蓝色横幅 + 高分好物 + 全部商品（分类标签 + 商品网格 + "加载更多"）
  *
  * 选中的分类保存在 URL 查询参数 ?cat= 中（URL 是唯一的数据来源）：
  * 刷新页面、浏览器后退都能还原到刚才选中的分类。
@@ -11,6 +11,7 @@ import { getProducts, getProductsByCategory } from '@/api/product'
 import { useProducts } from '@/composables/useProducts'
 import { useCategories } from '@/composables/useCategories'
 import { useViewRoute } from '@/composables/useViewRoute'
+import { useAsync } from '@/composables/useAsync'
 import CategoryTabs from '@/components/CategoryTabs.vue'
 import ProductGrid from '@/components/ProductGrid.vue'
 import AppIcon from '@/components/AppIcon.vue'
@@ -55,14 +56,20 @@ watch(total, (t) => {
   if (!activeCategory.value && t) catalogTotal.value = t
 })
 
-// 直接打开带分类的首页（刷新、分享链接）时拿不到全部商品数：单独请求 1 件商品，读取返回的 total
-if (activeCategory.value) {
-  getProducts({ limit: 1 })
-    .then((res) => {
-      catalogTotal.value ??= res.total
-    })
-    .catch(() => {}) // 只是横幅上的统计数字，失败时显示"—"即可
-}
+/**
+ * 高分好物：GET /products?sortBy=rating&order=desc&limit=6，按评分从高到低取 6 件
+ * 它返回的 total 就是全部商品数，顺便用来显示横幅上的"在售商品"数量
+ * （直接打开带分类的首页时，下面的商品列表拿到的是分类的 total，不能用）
+ */
+const {
+  data: topRated,
+  loading: topLoading,
+  error: topError,
+  run: loadTopRated,
+} = useAsync(() => getProducts({ limit: 6, sortBy: 'rating', order: 'desc' }))
+loadTopRated().then((res) => {
+  if (res?.total) catalogTotal.value ??= res.total
+})
 
 /** 点击分类标签：只修改 URL，watch 会负责重新加载数据 */
 function selectCategory(slug) {
@@ -83,7 +90,7 @@ const loadMoreError = computed(() => error.value && products.value.length > 0)
       <div class="banner-stats" aria-hidden="true">
         <RouterLink to="/products" class="stat">
           <strong>{{ catalogTotal ?? '—' }}</strong>
-          <span>件精选商品</span>
+          <span>件在售商品</span>
         </RouterLink>
         <RouterLink to="/category" class="stat">
           <strong>{{ categories.length || '—' }}</strong>
@@ -97,8 +104,34 @@ const loadMoreError = computed(() => error.value && products.value.length > 0)
       <span class="grain" aria-hidden="true" />
     </section>
 
-    <!-- 分类标签 -->
+    <!-- 高分好物：一行 6 个紧凑卡片 -->
+    <section class="top-rated" aria-labelledby="top-rated-title" data-testid="top-rated">
+      <header class="section-head">
+        <h2 id="top-rated-title" class="section-title">
+          高分好物<small>评分最高的 6 件商品</small>
+        </h2>
+        <RouterLink to="/products?sort=rating-desc" class="section-link">
+          查看全部商品 <AppIcon name="chevron-right" :size="16" />
+        </RouterLink>
+      </header>
+      <p v-if="topError" class="section-error">
+        <AppIcon name="alert" :size="16" /> 高分好物加载失败
+        <button type="button" class="retry-link" @click="loadTopRated">重试</button>
+      </p>
+      <ProductGrid
+        v-else
+        compact
+        :products="topRated?.products || []"
+        :loading="topLoading"
+        :skeleton-count="6"
+      />
+    </section>
+
+    <!-- 全部商品：分类标签 + 商品网格 + 加载更多（数据来自 /products） -->
+    <h2 class="section-title list-title">全部商品</h2>
+    <!-- 标签叫"全部"，避免和导航栏的"全部商品"重名却去往不同页面 -->
     <CategoryTabs
+      all-label="全部"
       :model-value="activeCategory"
       :categories="categories"
       :loading="categoriesLoading"
@@ -283,6 +316,68 @@ const loadMoreError = computed(() => error.value && products.value.length > 0)
   .aurora {
     animation: none;
   }
+}
+
+.top-rated {
+  margin-top: 28px;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.section-title {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.section-title small {
+  margin-left: 10px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.section-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 14px;
+  color: var(--color-primary);
+  transition: gap var(--transition-fast);
+}
+
+.section-link:hover {
+  gap: 6px;
+}
+
+.section-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 18px;
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  color: var(--color-text-secondary);
+}
+
+.retry-link {
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.list-title {
+  margin-top: 36px;
+}
+
+/* 小标题和分类标签之间不需要那么大的间距 */
+.list-title + .category-tabs {
+  margin-top: 14px;
 }
 
 .load-more {

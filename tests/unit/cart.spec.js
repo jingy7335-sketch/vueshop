@@ -183,4 +183,15 @@ describe('购物车 Store', () => {
     expect(cart.items.filter((i) => i.id === 3)).toHaveLength(1)
     expect(cart.removeItem(999)).toBeNull()
   })
+
+  it('还能加入的数量 = 库存 − 购物车已有数量，最小为 0；库存未知时不限', () => {
+    const cart = useCartStore()
+    expect(cart.getRemaining(phone)).toBe(5)
+    cart.addItem(phone, 3)
+    expect(cart.getRemaining(phone)).toBe(2)
+    cart.addItem(phone, 2)
+    expect(cart.getRemaining(phone)).toBe(0)
+    expect(cart.getRemaining({ ...phone, stock: 4 })).toBe(0) // 库存变少也不会出现负数
+    expect(cart.getRemaining({ id: 50 })).toBe(Infinity)
+  })
 })

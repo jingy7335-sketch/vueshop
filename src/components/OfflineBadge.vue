@@ -1,6 +1,7 @@
 <script setup>
 /**
  * 离线提示：当页面数据来自本地兜底数据时，在左下角显示"当前为离线演示数据"
+ * 面向用户只说明状态，不出现文件路径等开发信息（技术细节由 api/request.js 用 console.info 输出到控制台）
  */
 import { computed } from 'vue'
 import { useAppStore, DATA_MODES } from '@/stores/app'
@@ -9,26 +10,17 @@ import AppIcon from './AppIcon.vue'
 const app = useAppStore()
 const forced = computed(() => app.dataMode === DATA_MODES.OFFLINE)
 const visible = computed(() => app.usingMock || forced.value)
-const detail = computed(() =>
-  forced.value
-    ? '已开启离线模式，数据读取自本地 src/mock'
-    : `${app.fallbackReason || '网络异常'}，已自动切换为本地数据`,
-)
+// 强制离线是手动开启的，不能说成"网络不可用时自动启用"
+const reason = computed(() => (forced.value ? '已开启离线模式' : '网络不可用时自动启用'))
 </script>
 
 <template>
   <Transition name="badge">
-    <div
-      v-if="visible"
-      class="offline-badge"
-      role="status"
-      :title="detail"
-      data-testid="offline-badge"
-    >
+    <div v-if="visible" class="offline-badge" role="status" data-testid="offline-badge">
       <span class="dot" />
       <AppIcon name="database" :size="16" />
       <span class="text">当前为离线演示数据</span>
-      <span class="detail">{{ detail }}</span>
+      <span class="detail">（{{ reason }}）</span>
     </div>
   </Transition>
 </template>

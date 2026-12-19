@@ -77,6 +77,10 @@ const full = computed(() =>
 const display = computed(() => full.value || getPreview(route.params.id))
 
 const notFound = computed(() => error.value?.status === 404)
+// 页面上不显示商品 id 等技术信息，输出到控制台方便答辩时查看
+watch(notFound, (nf) => {
+  if (nf) console.info(`[VueShop] GET /products/${route.params.id} 返回 404：商品不存在`)
+})
 const categoryName = computed(() =>
   display.value ? getCategoryName(display.value.category) : '分类',
 )
@@ -102,8 +106,12 @@ const related = computed(() =>
 // ---------- 库存与加购 ----------
 const stock = computed(() => display.value?.stock ?? 0)
 const inCart = computed(() => (display.value ? cart.getQuantity(display.value.id) : 0))
-/** 还能加入购物车的数量 = 库存 - 购物车里已有的数量 */
-const remaining = computed(() => Math.max(0, stock.value - inCart.value))
+/** 还能加入购物车的数量 = 库存 − 购物车里已有的数量（计算在 cart store 的 getRemaining 里） */
+const remaining = computed(() =>
+  display.value ? cart.getRemaining({ id: display.value.id, stock: stock.value }) : 0,
+)
+/** 购物车里已经放满了全部库存 */
+const atLimit = computed(() => !soldOut.value && remaining.value === 0)
 const soldOut = computed(() => stock.value === 0)
 
 /**
@@ -122,7 +130,7 @@ const stockText = computed(() =>
 
 // 剩余可买数量变少时（例如刚加入了购物车），把选择的数量修正到合法范围
 watch(remaining, (r) => {
-  if (quantity.value > r) quantity.value = Math.max(1, r)
+  if (r > 0 && quantity.value > r) quantity.value = r
 })
 
 function onOverflow(max) {
@@ -189,8 +197,8 @@ const specs = computed(() => {
       v-else-if="notFound"
       class="mt"
       type="notfound"
-      title="商品不存在或已下架"
-      :description="`没有找到 id 为 ${route.params.id} 的商品`"
+      title="找不到这件商品"
+      description="该商品不存在或已下架"
     >
       <RouterLink to="/" class="btn btn-primary">返回首页</RouterLink>
       <RouterLink to="/products" class="btn btn-outline">看看其他商品</RouterLink>
@@ -277,11 +285,13 @@ const specs = computed(() => {
 
           <div class="quantity-row">
             <span class="label">购买数量：</span>
+            <!-- 已售罄或已加满库存时：数量显示 0 并禁用 -->
             <QuantityStepper
-              v-model="quantity"
+              :model-value="soldOut || atLimit ? 0 : quantity"
               :min="1"
               :max="Math.max(1, remaining)"
-              :disabled="soldOut || remaining === 0"
+              :disabled="soldOut || atLimit"
+              @update:model-value="quantity = $event"
               @overflow="onOverflow"
             />
             <span v-if="inCart" class="in-cart">购物车中已有 {{ inCart }} 件</span>
@@ -291,12 +301,12 @@ const specs = computed(() => {
             <button
               type="button"
               class="btn btn-primary btn-lg"
-              :disabled="soldOut"
+              :disabled="soldOut || atLimit"
               data-testid="add-to-cart"
               @click="addToCart"
             >
               <AppIcon name="cart" :size="20" />
-              加入购物车
+              {{ soldOut ? '已售罄' : atLimit ? '已达库存上限' : '加入购物车' }}
             </button>
             <FavoriteButton :product="display" variant="text" />
           </div>

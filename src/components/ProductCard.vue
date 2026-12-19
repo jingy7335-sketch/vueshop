@@ -4,6 +4,9 @@
  *
  * 整张卡片可点击进入详情页：用一个铺满卡片的 RouterLink（.card-link）实现，
  * 收藏 / 加购按钮通过 z-index 浮在它上面，避免在 <a> 里嵌套 <button>（不符合 HTML 规范）。
+ *
+ * compact：紧凑变体（小图 + 标题 + 评分 + 价格，不显示收藏 / 加购按钮），
+ * 用于首页"高分好物"一行 6 个、"最近浏览"等空间较小的地方，保持和普通卡片同样的横版风格。
  */
 import { computed } from 'vue'
 import { getCategoryName } from '@/utils/categoryMap'
@@ -19,6 +22,7 @@ import AppIcon from './AppIcon.vue'
 const props = defineProps({
   product: { type: Object, required: true },
   index: { type: Number, default: 0 },
+  compact: { type: Boolean, default: false },
 })
 
 const cart = useCartStore()
@@ -26,6 +30,12 @@ const categoryName = computed(() => getCategoryName(props.product.category))
 const soldOut = computed(() => props.product.stock === 0)
 /** 库存紧张：1 ~ 9 件时在图片角上提示 */
 const lowStock = computed(() => props.product.stock > 0 && props.product.stock < 10)
+
+/** 购物车里已经放满了全部库存（还能加 0 件）：快捷加购按钮禁用 */
+const atLimit = computed(() => !soldOut.value && cart.getRemaining(props.product) === 0)
+const quickAddLabel = computed(() =>
+  soldOut.value ? '已售罄' : atLimit.value ? '已达库存上限' : '加入购物车',
+)
 
 /** 快速加购：加入 1 件，超过库存时给出提示 */
 function quickAdd() {
@@ -38,6 +48,7 @@ function quickAdd() {
 <template>
   <article
     class="product-card"
+    :class="{ 'is-compact': compact }"
     :style="{ '--i': index % 12 }"
     :data-testid="`product-${product.id}`"
   >
@@ -69,18 +80,22 @@ function quickAdd() {
         {{ product.title }}
       </h3>
       <p class="meta">
-        <span>{{ categoryName }}</span>
-        <span class="dot">·</span>
+        <template v-if="!compact">
+          <span>{{ categoryName }}</span>
+          <span class="dot">·</span>
+        </template>
         <span>评分 {{ formatRating(product.rating) }}</span>
       </p>
       <div class="bottom">
-        <PriceText :value="product.price" size="md" />
+        <PriceText :value="product.price" :size="compact ? 'sm' : 'md'" />
         <button
+          v-if="!compact"
           type="button"
           class="quick-add"
-          :disabled="soldOut"
+          :disabled="soldOut || atLimit"
           :aria-label="`将 ${product.title} 加入购物车`"
-          title="加入购物车"
+          :title="quickAddLabel"
+          data-testid="quick-add"
           @click.stop.prevent="quickAdd"
         >
           <AppIcon name="cart" :size="17" />
@@ -88,7 +103,7 @@ function quickAdd() {
       </div>
     </div>
 
-    <FavoriteButton class="fav" :product="product" />
+    <FavoriteButton v-if="!compact" class="fav" :product="product" />
   </article>
 </template>
 
@@ -256,6 +271,47 @@ function quickAdd() {
 .fav.active,
 .fav:focus-visible {
   opacity: 1;
+}
+
+/* ---------- 紧凑变体 ---------- */
+.is-compact {
+  gap: 12px;
+  padding: 10px;
+}
+
+.is-compact:hover {
+  transform: translateY(-3px);
+}
+
+.is-compact .thumb-wrap {
+  width: 64px;
+  height: 64px;
+}
+
+.is-compact .thumb :deep(img) {
+  padding: 4px;
+}
+
+.is-compact .corner-tag {
+  left: 3px;
+  top: 3px;
+  padding: 0 5px;
+  font-size: 11px;
+}
+
+.is-compact .info {
+  padding: 0;
+}
+
+.is-compact .title {
+  padding-right: 0;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.is-compact .meta {
+  margin-top: 2px;
+  font-size: 12px;
 }
 
 @keyframes card-in {

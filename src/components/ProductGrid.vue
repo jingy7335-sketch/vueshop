@@ -18,6 +18,8 @@ defineProps({
   emptyTitle: { type: String, default: '暂时没有商品' },
   emptyDescription: { type: String, default: '' },
   emptyType: { type: String, default: 'search' },
+  // 紧凑模式：一行 6 个紧凑卡片（首页"高分好物"、"最近浏览"）
+  compact: { type: Boolean, default: false },
 })
 
 defineEmits(['retry'])
@@ -29,14 +31,24 @@ const { onPointerMove } = useSpotlight(gridRef)
 
 <template>
   <!-- 1. 加载中：骨架屏 -->
-  <div v-if="loading" class="product-grid" aria-busy="true" aria-label="加载中">
+  <div
+    v-if="loading"
+    class="product-grid"
+    :class="{ compact }"
+    aria-busy="true"
+    aria-label="加载中"
+  >
     <div v-for="n in skeletonCount" :key="n" class="skeleton-card">
-      <Skeleton width="120px" height="136px" radius="10px" />
+      <Skeleton
+        :width="compact ? '64px' : '120px'"
+        :height="compact ? '64px' : '136px'"
+        radius="10px"
+      />
       <div class="skeleton-lines">
-        <Skeleton width="85%" height="20px" />
-        <Skeleton width="55%" height="20px" />
-        <Skeleton width="45%" height="14px" />
-        <Skeleton width="38%" height="24px" class="skeleton-price" />
+        <Skeleton width="85%" :height="compact ? '14px' : '20px'" />
+        <Skeleton v-if="!compact" width="55%" height="20px" />
+        <Skeleton width="45%" :height="compact ? '12px' : '14px'" />
+        <Skeleton width="38%" :height="compact ? '16px' : '24px'" class="skeleton-price" />
       </div>
     </div>
   </div>
@@ -54,8 +66,20 @@ const { onPointerMove } = useSpotlight(gridRef)
   </slot>
 
   <!-- 4. 正常列表 -->
-  <div v-else ref="gridRef" class="product-grid spotlight" @pointermove="onPointerMove">
-    <ProductCard v-for="(item, i) in products" :key="item.id" :product="item" :index="i" />
+  <div
+    v-else
+    ref="gridRef"
+    class="product-grid spotlight"
+    :class="{ compact }"
+    @pointermove="onPointerMove"
+  >
+    <ProductCard
+      v-for="(item, i) in products"
+      :key="item.id"
+      :product="item"
+      :index="i"
+      :compact="compact"
+    />
   </div>
 </template>
 
@@ -87,15 +111,43 @@ const { onPointerMove } = useSpotlight(gridRef)
   margin-bottom: 8px;
 }
 
+/* 紧凑模式：一行 6 个 */
+.product-grid.compact {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.compact .skeleton-card {
+  gap: 12px;
+  padding: 10px;
+}
+
+.compact .skeleton-lines {
+  gap: 6px;
+  padding-top: 0;
+}
+
+.compact .skeleton-price {
+  margin-bottom: 0;
+}
+
 @media (max-width: 1100px) {
   .product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .product-grid.compact {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
   .product-grid {
     grid-template-columns: 1fr;
+  }
+
+  .product-grid.compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

@@ -39,5 +39,7 @@ test.describe('模拟结算', () => {
     await expect(page.getByTestId('order-success')).toBeVisible()
     await expect(page.getByTestId('order-no')).toHaveText(/^VS\d{17}$/)
     await expect(page.getByTestId('cart-count')).toHaveText('(0)')
+    // 成功页只显示面向用户的说明，不出现接口名称
+    await expect(page.locator('.mock-note')).toHaveText('本订单为模拟提交，不会产生真实扣款')
   })
 })

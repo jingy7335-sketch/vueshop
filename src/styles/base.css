@@ -8,6 +8,11 @@
 }
 
 html {
+  /*
+   * 始终为滚动条预留位置：否则在"有滚动条"和"没有滚动条"的页面之间切换时（如详情页 ↔ 结算页），
+   * 可用宽度相差一个滚动条（约 7–17px），整个版面会左右跳动
+   */
+  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: auto;
 }

@@ -59,9 +59,21 @@ export const useCartStore = defineStore('cart', () => {
     return items.value.find((i) => i.id === Number(id))
   }
 
-  /** 某商品在购物车里已有的数量（详情页计算"还能再加几件"时用） */
+  /** 某商品在购物车里已有的数量 */
   function getQuantity(id) {
     return findItem(id)?.quantity ?? 0
+  }
+
+  /**
+   * 还能再加入购物车几件 = 库存 − 购物车里已有的数量（最小为 0）
+   * 详情页的数量上限、"加入购物车"按钮和卡片快捷加购按钮是否禁用，都用它判断
+   * 库存未知（接口没给 stock）时视为不限
+   */
+  function getRemaining(product) {
+    if (!product) return 0
+    const stock =
+      typeof product.stock === 'number' && Number.isFinite(product.stock) ? product.stock : Infinity
+    return Math.max(0, stock - getQuantity(product.id))
   }
 
   // ---------- actions ----------
@@ -171,6 +183,7 @@ export const useCartStore = defineStore('cart', () => {
     isEmpty,
     findItem,
     getQuantity,
+    getRemaining,
     addItem,
     updateQuantity,
     removeItem,

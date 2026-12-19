@@ -215,7 +215,13 @@ const specs = computed(() => {
 
         <!-- 右侧：商品信息 -->
         <div class="info">
-          <h1 class="title" data-testid="detail-title">{{ display.title }}</h1>
+          <div class="title-group">
+            <h1 class="title" data-testid="detail-title">{{ display.title }}</h1>
+            <!-- 英文原名：接口返回的真实标题，中文名来自本地映射表 utils/productNames.js -->
+            <p v-if="display.titleEn" class="title-en" data-testid="detail-title-en">
+              {{ display.titleEn }}
+            </p>
+          </div>
           <p v-if="full" class="desc">{{ full.description }}</p>
           <div v-else class="desc-skeleton">
             <Skeleton width="92%" height="16px" />
@@ -422,6 +428,12 @@ const specs = computed(() => {
   font-size: 30px;
   font-weight: 500;
   line-height: 1.3;
+}
+
+.title-en {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--color-text-placeholder);
 }
 
 .desc {

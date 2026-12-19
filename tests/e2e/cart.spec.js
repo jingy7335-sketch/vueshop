@@ -35,7 +35,7 @@ test.describe('购物车', () => {
     const row = page.getByTestId('cart-row-6')
     await row.getByRole('button', { name: '减少数量' }).click()
     const dialog = page.locator('.el-message-box')
-    await expect(dialog).toContainText('确定要把「Calvin Klein CK One」从购物车中删除吗')
+    await expect(dialog).toContainText('确定要把「Calvin Klein CK One 香水」从购物车中删除吗')
     await dialog.getByRole('button', { name: '取消' }).click()
     await expect(row).toBeVisible()
 

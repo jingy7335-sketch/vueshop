@@ -16,6 +16,7 @@ export async function seedStorage(page, entries) {
   }, entries)
 }
 
+// 故意保留英文标题：模拟改成中文名之前保存的旧数据，读取时应自动换成中文名
 export const sampleCart = [
   {
     id: 1,

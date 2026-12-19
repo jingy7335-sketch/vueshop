@@ -8,12 +8,14 @@ import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import { storage, STORAGE_KEYS } from '@/utils/storage'
 import { MAX_RECENT, MAX_KEYWORDS } from '@/utils/constants'
+import { getProductName } from '@/utils/productNames'
 
 /** 只保留展示需要的字段，避免把评论等大字段写进 LocalStorage */
 function toSnapshot(p) {
   return {
     id: Number(p.id),
     title: p.title,
+    titleEn: p.titleEn,
     price: p.price,
     thumbnail: p.thumbnail,
     category: p.category,
@@ -29,7 +31,12 @@ function loadList(key, check) {
 }
 
 export const useHistoryStore = defineStore('history', () => {
-  const recent = ref(loadList(STORAGE_KEYS.RECENT, (i) => i && Number.isFinite(Number(i.id))))
+  const recent = ref(
+    loadList(STORAGE_KEYS.RECENT, (i) => i && Number.isFinite(Number(i.id))).map((i) => ({
+      ...i,
+      title: getProductName(i.id, i.title), // 旧数据里的英文标题换成中文名
+    })),
+  )
   const keywords = ref(
     loadList(STORAGE_KEYS.SEARCH_HISTORY, (k) => typeof k === 'string' && k.trim()),
   )

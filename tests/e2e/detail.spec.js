@@ -6,7 +6,7 @@ test.describe('商品详情', () => {
     const req = page.waitForRequest((r) => /\/products\/6$/.test(r.url()))
     await page.goto('/#/product/6')
     await req
-    await expect(page.getByTestId('detail-title')).toHaveText('Calvin Klein CK One')
+    await expect(page.getByTestId('detail-title')).toHaveText('Calvin Klein CK One 香水')
     const card = page.locator('.detail-card')
     await expect(card.locator('.main-image img')).toHaveAttribute('src', /cdn\.dummyjson\.com/)
     await expect(card.locator('.desc')).not.toBeEmpty()
@@ -15,7 +15,7 @@ test.describe('商品详情', () => {
     await expect(page.getByTestId('detail-stock')).toContainText('库存')
     // 面包屑：首页 / 香水 / 商品详情
     await expect(page.locator('.breadcrumb .crumb')).toHaveText(['首页', '香水', '商品详情'])
-    await expect(page).toHaveTitle('Calvin Klein CK One - VueShop')
+    await expect(page).toHaveTitle('Calvin Klein CK One 香水 - VueShop')
   })
 
   test('TC12 缩略图切换大图', async ({ page }) => {

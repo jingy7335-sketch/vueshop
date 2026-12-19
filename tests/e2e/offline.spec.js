@@ -16,7 +16,7 @@ test.describe('容错与离线降级', () => {
     await page.goto('/#/search?q=phone')
     await expect(cards(page)).toHaveCount(23)
     await page.goto('/#/product/1')
-    await expect(page.getByTestId('detail-title')).toHaveText('Essence Mascara Lash Princess')
+    await expect(page.getByTestId('detail-title')).toHaveText('Essence 公主睫毛膏')
   })
 
   test('TC28 仅在线模式下断网：显示错误卡片，恢复网络后点"重试"成功', async ({ page }) => {

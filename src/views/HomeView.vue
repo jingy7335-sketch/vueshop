@@ -55,6 +55,15 @@ watch(total, (t) => {
   if (!activeCategory.value && t) catalogTotal.value = t
 })
 
+// 直接打开带分类的首页（刷新、分享链接）时拿不到全部商品数：单独请求 1 件商品，读取返回的 total
+if (activeCategory.value) {
+  getProducts({ limit: 1 })
+    .then((res) => {
+      catalogTotal.value ??= res.total
+    })
+    .catch(() => {}) // 只是横幅上的统计数字，失败时显示"—"即可
+}
+
 /** 点击分类标签：只修改 URL，watch 会负责重新加载数据 */
 function selectCategory(slug) {
   router.replace({ query: slug ? { cat: slug } : {} })

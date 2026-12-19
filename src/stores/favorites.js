@@ -5,10 +5,13 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { storage, STORAGE_KEYS, fullKey } from '@/utils/storage'
+import { getProductName } from '@/utils/productNames'
 
 function sanitize(raw) {
   if (!Array.isArray(raw)) return []
-  return raw.filter((i) => i && Number.isFinite(Number(i.id)))
+  return raw
+    .filter((i) => i && Number.isFinite(Number(i.id)))
+    .map((i) => ({ ...i, title: getProductName(i.id, i.title) })) // 旧数据里的英文标题换成中文名
 }
 
 export const useFavoritesStore = defineStore('favorites', () => {

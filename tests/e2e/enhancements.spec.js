@@ -23,9 +23,9 @@ test.describe('体验优化', () => {
       await route.continue()
     })
     await page.goto('/')
-    await cards(page).nth(5).locator('.card-link').click() // 第 6 件：Calvin Klein CK One
+    await cards(page).nth(5).locator('.card-link').click() // 第 6 件：Calvin Klein CK One 香水
 
-    await expect(page.getByTestId('detail-title')).toHaveText('Calvin Klein CK One', {
+    await expect(page.getByTestId('detail-title')).toHaveText('Calvin Klein CK One 香水', {
       timeout: 1500,
     })
     await expect(page.locator('.desc-skeleton')).toBeVisible() // 描述还在加载
@@ -41,20 +41,18 @@ test.describe('体验优化', () => {
 
   test('TC37 最近浏览：记录看过的商品，详情页排除当前商品，刷新后保留', async ({ page }) => {
     await page.goto('/#/product/1')
-    await expect(page.getByTestId('detail-title')).toHaveText('Essence Mascara Lash Princess')
+    await expect(page.getByTestId('detail-title')).toHaveText('Essence 公主睫毛膏')
     await page.goto('/#/product/6')
-    await expect(page.getByTestId('detail-title')).toHaveText('Calvin Klein CK One')
+    await expect(page.getByTestId('detail-title')).toHaveText('Calvin Klein CK One 香水')
 
     const recentOnDetail = page.getByTestId('recently-viewed')
-    await expect(recentOnDetail.locator('.recent-name')).toHaveText([
-      'Essence Mascara Lash Princess',
-    ])
+    await expect(recentOnDetail.locator('.recent-name')).toHaveText(['Essence 公主睫毛膏'])
 
     await page.goto('/#/cart')
     await page.reload()
     await expect(page.getByTestId('recently-viewed').locator('.recent-name')).toHaveText([
-      'Calvin Klein CK One',
-      'Essence Mascara Lash Princess',
+      'Calvin Klein CK One 香水',
+      'Essence 公主睫毛膏',
     ])
     await page.getByTestId('recently-viewed').getByRole('button', { name: '清空记录' }).click()
     await expect(page.getByTestId('recently-viewed')).toHaveCount(0)

@@ -92,4 +92,19 @@ test.describe('回归测试', () => {
     await page.locator('.category-tabs').getByRole('button', { name: '重试' }).click()
     await expect(page.getByRole('button', { name: '美妆', exact: true })).toBeVisible()
   })
+
+  test('TC48 直接打开带分类的首页时横幅仍显示商品总数；页面切换后搜索下拉框收起', async ({
+    page,
+  }) => {
+    await page.goto('/#/?cat=laptops')
+    await expect(page.locator('.banner .stat strong').first()).toHaveText('194')
+
+    const box = page.getByPlaceholder('搜索商品名称...')
+    await box.pressSequentially('iphone', { delay: 40 })
+    await expect(page.locator('.suggest-panel')).toBeVisible()
+    // 输入框仍有焦点时通过浏览器地址切换页面，下拉框也应收起
+    await page.evaluate(() => (window.location.hash = '#/products'))
+    await expect(page).toHaveURL(/#\/products$/)
+    await expect(page.locator('.suggest-panel')).toHaveCount(0)
+  })
 })

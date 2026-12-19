@@ -9,6 +9,7 @@ import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { storage, STORAGE_KEYS, fullKey } from '@/utils/storage'
 import { fromCents, multiplyCents } from '@/utils/format'
+import { getProductName } from '@/utils/productNames'
 
 /**
  * 校验并清洗从 LocalStorage 读出的数据
@@ -20,7 +21,8 @@ export function sanitizeCartItems(raw) {
     .filter((i) => i && Number.isFinite(Number(i.id)) && Number.isFinite(Number(i.price)))
     .map((i) => ({
       id: Number(i.id),
-      title: String(i.title ?? ''),
+      // 按 id 换成中文名：兼容改成中文名之前就保存在 LocalStorage 里的英文标题
+      title: getProductName(i.id, String(i.title ?? '')),
       price: Number(i.price),
       thumbnail: String(i.thumbnail ?? ''),
       category: String(i.category ?? ''),

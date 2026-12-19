@@ -18,7 +18,7 @@ test.describe('收藏夹', () => {
     await expect(cards(page)).toHaveCount(2)
     await page.reload()
     await expect(cards(page)).toHaveCount(2)
-    await expect(cards(page).first()).toContainText('Calvin Klein CK One') // 最新收藏排在前面
+    await expect(cards(page).first()).toHaveText(/Calvin Klein CK One 香水/) // 最新收藏排在前面
 
     await cards(page).first().hover()
     await cards(page).first().getByRole('button', { name: '取消收藏' }).click()

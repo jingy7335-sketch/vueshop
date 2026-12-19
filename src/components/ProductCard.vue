@@ -61,7 +61,13 @@ function quickAdd() {
     </div>
 
     <div class="info">
-      <h3 class="title" :title="product.title">{{ product.title }}</h3>
+      <!-- 鼠标悬停时提示英文原名 -->
+      <h3
+        class="title"
+        :title="product.titleEn ? `${product.title}（${product.titleEn}）` : product.title"
+      >
+        {{ product.title }}
+      </h3>
       <p class="meta">
         <span>{{ categoryName }}</span>
         <span class="dot">·</span>

@@ -45,6 +45,15 @@ watch(
   { immediate: true },
 )
 
+// 页面切换（包括浏览器前进 / 后退，此时输入框可能仍有焦点）时收起下拉框
+watch(
+  () => route.fullPath,
+  () => {
+    open.value = false
+    activeIndex.value = -1
+  },
+)
+
 /** 防抖后的联想请求：用户停止输入 300ms 后才真正发请求 */
 const fetchSuggestions = debounce(async (q) => {
   controller?.abort()
@@ -208,12 +217,25 @@ onBeforeUnmount(() => {
               :alt="item.title"
               :icon-size="16"
             />
+            <!--
+              suggest-title 是上下两行的 flex 布局：第一行的文字和高亮片段必须包在同一个 span 里，
+              否则每个 <mark> 都会变成单独的一行
+            -->
             <span class="suggest-title">
-              <template v-for="(part, j) in highlight(item.title, keyword)" :key="j">
-                <mark v-if="part.hit">{{ part.text }}</mark>
-                <template v-else>{{ part.text }}</template>
-              </template>
-              <small>{{ getCategoryName(item.category) }}</small>
+              <span class="suggest-name">
+                <template v-for="(part, j) in highlight(item.title, keyword)" :key="j">
+                  <mark v-if="part.hit">{{ part.text }}</mark>
+                  <template v-else>{{ part.text }}</template>
+                </template>
+              </span>
+              <small>
+                <!-- 第二行：英文原名（英文关键词在这里高亮）· 分类 -->
+                <template v-for="(part, j) in highlight(item.titleEn || '', keyword)" :key="j">
+                  <mark v-if="part.hit">{{ part.text }}</mark>
+                  <template v-else>{{ part.text }}</template>
+                </template>
+                <template v-if="item.titleEn"> · </template>{{ getCategoryName(item.category) }}
+              </small>
             </span>
             <span class="suggest-price">{{ formatPrice(item.price) }}</span>
           </li>
@@ -377,9 +399,16 @@ onBeforeUnmount(() => {
   text-overflow: ellipsis;
 }
 
+.suggest-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .suggest-title small {
+  overflow: hidden;
   font-size: 12px;
   color: var(--color-text-secondary);
+  text-overflow: ellipsis;
 }
 
 mark {

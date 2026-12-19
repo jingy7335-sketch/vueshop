@@ -5,6 +5,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { nextTick } from 'vue'
 import { useCartStore, sanitizeCartItems } from '@/stores/cart'
+import { getProductName } from '@/utils/productNames'
 
 const KEY = 'vueshop:cart'
 const phone = {
@@ -130,7 +131,16 @@ describe('购物车 Store', () => {
         { id: 'x', price: 1 },
       ]),
     ).toEqual([
-      { id: 1, title: '', price: 2, thumbnail: '', category: '', stock: Infinity, quantity: 1 },
+      // 缺少标题时按 id 补上中文名
+      {
+        id: 1,
+        title: getProductName(1),
+        price: 2,
+        thumbnail: '',
+        category: '',
+        stock: Infinity,
+        quantity: 1,
+      },
     ])
   })
 })

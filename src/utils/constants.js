@@ -2,8 +2,11 @@
  * 全局常量
  */
 
-/** 热门搜索词：搜索框下拉、无结果页推荐都使用（都是 DummyJSON 中确实有结果的英文词） */
-export const HOT_KEYWORDS = ['phone', 'laptop', 'watch', 'perfume', 'shoes', 'sunglasses']
+/**
+ * 热门搜索词：搜索框下拉、无结果页推荐都使用（每个词都确实有结果）
+ * 中文词按中文商品名 / 中文分类名匹配，英文词走 DummyJSON 的 /products/search
+ */
+export const HOT_KEYWORDS = ['手机', '笔记本', '香水', '手表', 'phone', 'laptop']
 
 /** 最近浏览最多保存几件商品 */
 export const MAX_RECENT = 12

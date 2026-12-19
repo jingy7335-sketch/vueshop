@@ -190,7 +190,7 @@ function clearFilters() {
             v-else
             type="search"
             :title="`没有找到与“${keyword}”相关的商品`"
-            description="商品标题为英文，换个英文关键词试试，例如："
+            description="换个关键词试试，中文、英文都可以，例如："
             data-testid="search-empty"
           >
             <div class="hot-words">

@@ -17,6 +17,7 @@ import { useViewRoute } from '@/composables/useViewRoute'
 import CategoryTabs from '@/components/CategoryTabs.vue'
 import FilterBar from '@/components/FilterBar.vue'
 import ActiveFilters from '@/components/ActiveFilters.vue'
+import ResultCount from '@/components/ResultCount.vue'
 import ProductGrid from '@/components/ProductGrid.vue'
 import EmptyState from '@/components/EmptyState.vue'
 
@@ -109,7 +110,11 @@ const hint = computed(() =>
             {{ current.enName }}
           </p>
         </div>
-        <span v-if="!loading && !error" class="total">共 {{ total }} 件商品</span>
+        <ResultCount
+          v-if="!loading && !error"
+          :total="total"
+          :filtered="priceActive ? visibleProducts.length : null"
+        />
       </header>
 
       <FilterBar
@@ -157,10 +162,6 @@ const hint = computed(() =>
 
 .en-name {
   font-size: 13px;
-  color: var(--color-text-secondary);
-}
-
-.total {
   color: var(--color-text-secondary);
 }
 </style>

@@ -10,6 +10,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import { useCartStore } from '@/stores/cart'
 import { getCategoryName } from '@/utils/categoryMap'
 import { toast } from '@/utils/feedback'
+import { EMPTY_CART_MESSAGE } from '@/utils/constants'
 import { installViewTransition, viewTransitionEnabled } from './viewTransition'
 
 const routes = [
@@ -66,11 +67,17 @@ const routes = [
     name: 'checkout',
     component: () => import('@/views/CheckoutView.vue'),
     meta: { title: '确认订单' },
-    // 路由独享守卫：购物车为空时不允许进入结算页
+    /**
+     * 路由独享守卫：购物车为空时不允许进入结算页，跳转到购物车并提示。
+     * 为什么用路由守卫而不是在页面里判断：守卫在页面渲染之前就做出决定，
+     * 不会先闪一下结算页再跳走，空购物车时也不用下载结算页的代码。
+     * （刚提交完订单时购物车已经清空，但此时用户已经在结算页里，不会再次触发这个守卫；
+     *   在成功页上再次打开 /checkout 的情况由 CheckoutView 里的 onBeforeRouteUpdate 处理）
+     */
     beforeEnter: () => {
       const cart = useCartStore()
       if (cart.isEmpty) {
-        toast.warning('购物车是空的，先去挑选商品吧')
+        toast.warning(EMPTY_CART_MESSAGE)
         return { name: 'cart' }
       }
     },

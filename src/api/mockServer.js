@@ -9,6 +9,7 @@
 import { AxiosError } from 'axios'
 import products from '@/mock/products.json'
 import categories from '@/mock/categories.json'
+import { LOCAL_IMAGES_PER_PRODUCT } from '@/utils/mockImageConfig'
 
 /** 模拟网络延迟（毫秒），让骨架屏等加载状态在离线时也能看到；单元测试中设为 0 */
 export const mockOptions = { latency: 300 }
@@ -21,8 +22,14 @@ function createHttpError(config, status, message) {
   return new AxiosError(message, AxiosError.ERR_BAD_REQUEST, config, null, response)
 }
 
-/** select=title,price → 只保留 id + 指定字段（与 DummyJSON 一致，id 总是返回） */
-function pickFields(product, select) {
+/**
+ * select=title,price → 只保留 id + 指定字段（与 DummyJSON 一致，id 总是返回）
+ * 详情多图只返回已经下载到本地的前几张（见 scripts/fetch-mock-images.mjs），离线时不会出现加载不了的图
+ */
+function pickFields(source, select) {
+  const product = source.images
+    ? { ...source, images: source.images.slice(0, LOCAL_IMAGES_PER_PRODUCT) }
+    : source
   if (!select) return product
   const fields = String(select)
     .split(',')

@@ -14,6 +14,7 @@ import { getSortParams, normalizeSort, priceRangeLabel } from '@/utils/sort'
 import { useViewRoute } from '@/composables/useViewRoute'
 import FilterBar from '@/components/FilterBar.vue'
 import ActiveFilters from '@/components/ActiveFilters.vue'
+import ResultCount from '@/components/ResultCount.vue'
 import ProductGrid from '@/components/ProductGrid.vue'
 import Pagination from '@/components/Pagination.vue'
 import EmptyState from '@/components/EmptyState.vue'
@@ -83,7 +84,13 @@ const hint = computed(() =>
   <div class="container page-section">
     <header class="list-header">
       <h1 class="page-title">全部商品</h1>
-      <span v-if="total" class="total">共 {{ total }} 件</span>
+      <!-- 价格筛选只作用于当前页，所以写"本页筛选后" -->
+      <ResultCount
+        v-if="total"
+        :total="total"
+        :filtered="priceActive ? visibleProducts.length : null"
+        scope="本页"
+      />
     </header>
 
     <FilterBar
@@ -135,9 +142,5 @@ const hint = computed(() =>
   align-items: baseline;
   gap: 12px;
   margin-bottom: 20px;
-}
-
-.total {
-  color: var(--color-text-secondary);
 }
 </style>

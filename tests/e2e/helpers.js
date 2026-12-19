@@ -1,5 +1,6 @@
 /** 端到端测试公用工具 */
-export const cards = (page) => page.locator('.product-card')
+/** 主商品列表的卡片（不含首页"高分好物"、"最近浏览"里的紧凑卡片） */
+export const cards = (page) => page.locator('.product-card:not(.is-compact)')
 
 /** 读取页面上所有商品卡片的价格（数字数组） */
 export async function cardPrices(page) {

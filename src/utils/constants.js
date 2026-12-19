@@ -13,3 +13,6 @@ export const MAX_RECENT = 12
 
 /** 搜索历史最多保存几个关键词 */
 export const MAX_KEYWORDS = 8
+
+/** 购物车为空时访问结算页的提示 */
+export const EMPTY_CART_MESSAGE = '购物车为空，先去挑选商品吧'

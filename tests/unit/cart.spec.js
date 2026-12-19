@@ -143,4 +143,44 @@ describe('购物车 Store', () => {
       },
     ])
   })
+
+  it('顶栏角标显示总件数（不是种类数），超过 99 显示 99+', () => {
+    const cart = useCartStore()
+    cart.addItem({ ...sticker, stock: 200 }, 26) // 1 种商品、26 件
+    expect(cart.kindCount).toBe(1)
+    expect(cart.badgeText).toBe('26')
+    cart.updateQuantity(2, 120)
+    expect(cart.badgeText).toBe('99+')
+  })
+
+  it('删除后撤销：商品回到原来的位置，数量不变', () => {
+    const cart = useCartStore()
+    const third = { ...sticker, id: 3, title: 'Third' }
+    cart.addItem(phone, 2)
+    cart.addItem(sticker, 5)
+    cart.addItem(third, 1)
+    const removed = cart.removeItem(2) // 删除中间那件
+    expect(cart.items.map((i) => i.id)).toEqual([1, 3])
+    expect(cart.restoreItem(removed)).toBe(true)
+    expect(cart.items.map((i) => i.id)).toEqual([1, 2, 3])
+    expect(cart.getQuantity(2)).toBe(5)
+  })
+
+  it('连续删除多件再依次撤销，顺序也能还原；已重新加入的商品不会重复添加', () => {
+    const cart = useCartStore()
+    cart.addItem(phone)
+    cart.addItem(sticker)
+    cart.addItem({ ...sticker, id: 3 })
+    const a = cart.removeItem(1)
+    const b = cart.removeItem(2)
+    cart.restoreItem(a)
+    cart.restoreItem(b)
+    expect(cart.items.map((i) => i.id)).toEqual([1, 2, 3])
+
+    const c = cart.removeItem(3)
+    cart.addItem({ ...sticker, id: 3 }, 1)
+    expect(cart.restoreItem(c)).toBe(false)
+    expect(cart.items.filter((i) => i.id === 3)).toHaveLength(1)
+    expect(cart.removeItem(999)).toBeNull()
+  })
 })

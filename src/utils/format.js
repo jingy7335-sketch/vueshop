@@ -65,3 +65,9 @@ export function createOrderNo(seq = 0, date = new Date()) {
     pad(date.getSeconds())
   return `VS${stamp}${pad(Number(seq) % 1000, 3)}`
 }
+
+/** 角标数字：超过 99 显示 "99+"，例如购物车 120 件 → "99+" */
+export function formatBadgeCount(count) {
+  const n = Math.max(0, Math.floor(Number(count) || 0))
+  return n > 99 ? '99+' : String(n)
+}

@@ -6,18 +6,28 @@
  * 3. 提交：调用 POST /carts/add（DummyJSON 的模拟写入接口，不会真的保存），
  *    成功后生成订单号、清空购物车，显示"提交成功"
  * 本页不涉及任何真实支付。
+ *
+ * 成功页只在刚提交完订单时显示：
+ * - 提交成功后地址变成 /checkout?order=订单号，成功页有了自己的地址；
+ * - 在成功页上再打开 /checkout（地址里没有 order）→ onBeforeRouteUpdate 清除订单状态，购物车为空就跳回购物车；
+ * - 离开本页时组件被销毁（结算页不在 KeepAlive 缓存列表里），订单状态随之清除。
+ *   （不在离开前手动清空：那样页面切换动画开始前成功页会先闪成"购物车为空"）
+ *   之后再访问 /checkout，由路由守卫 beforeEnter 判断购物车为空并跳转（见 router/index.js）。
  */
 import { reactive, ref, nextTick } from 'vue'
+import { useRouter, onBeforeRouteUpdate } from 'vue-router'
 import { useCartStore } from '@/stores/cart'
 import { submitOrder } from '@/api/cart'
 import { checkoutRules, validateForm } from '@/utils/validate'
 import { createOrderNo, formatPrice, fromCents, multiplyCents } from '@/utils/format'
 import { toast } from '@/utils/feedback'
+import { EMPTY_CART_MESSAGE } from '@/utils/constants'
 import ProductImage from '@/components/ProductImage.vue'
 import PriceText from '@/components/PriceText.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import AppIcon from '@/components/AppIcon.vue'
 
+const router = useRouter()
 const cart = useCartStore()
 
 const FIELDS = [
@@ -99,7 +109,13 @@ async function submit() {
       receiver: { ...form },
     }
     cart.clearCart()
+    // 给成功页一个单独的地址，之后在成功页上再打开 /checkout 才能被识别为"重新进入"
+    router.replace({ query: { order: order.value.orderNo } })
     toast.success('订单提交成功')
+    console.info(
+      `[VueShop] 订单 ${order.value.orderNo} 通过 DummyJSON POST /carts/add 模拟提交，接口返回购物车编号 #${res?.id}`,
+      res,
+    )
     window.scrollTo({ top: 0 })
   } catch (e) {
     toast.error(`订单提交失败：${e.message}`)
@@ -107,6 +123,17 @@ async function submit() {
     submitting.value = false
   }
 }
+
+// 在成功页上再次打开 /checkout（同一个页面，只是地址里没有 order 参数）：清除上一单
+onBeforeRouteUpdate((to) => {
+  if (order.value && to.query.order !== order.value.orderNo) {
+    order.value = null
+    if (cart.isEmpty) {
+      toast.warning(EMPTY_CART_MESSAGE)
+      return { name: 'cart' }
+    }
+  }
+})
 
 const lineTotal = (item) => fromCents(multiplyCents(item.price, item.quantity))
 </script>

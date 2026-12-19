@@ -1,0 +1,201 @@
+/**
+ * 商品详情文字的中文映射表（发货、保修、退货、库存状态、标签）
+ *
+ * 映射表来自对全部 194 件商品数据的统计（每个字段实际出现过的全部取值），
+ * 单元测试 tests/unit/productText.spec.js 会检查数据里的每个取值都有中文。
+ * 没有收录的取值（接口以后新增的）保留英文原文，不会显示空白。
+ */
+
+/** 发货时间 shippingInformation（6 种） */
+export const SHIPPING_MAP = {
+  'Ships overnight': '隔夜发货',
+  'Ships in 1-2 business days': '1–2 个工作日内发货',
+  'Ships in 3-5 business days': '3–5 个工作日内发货',
+  'Ships in 1 week': '1 周内发货',
+  'Ships in 2 weeks': '2 周内发货',
+  'Ships in 1 month': '1 个月内发货',
+}
+
+/** 保修 warrantyInformation（10 种） */
+export const WARRANTY_MAP = {
+  'No warranty': '不提供保修',
+  '1 week warranty': '保修 1 周',
+  '1 month warranty': '保修 1 个月',
+  '3 months warranty': '保修 3 个月',
+  '6 months warranty': '保修 6 个月',
+  '1 year warranty': '保修 1 年',
+  '2 year warranty': '保修 2 年',
+  '3 year warranty': '保修 3 年',
+  '5 year warranty': '保修 5 年',
+  'Lifetime warranty': '终身保修',
+}
+
+/** 退货政策 returnPolicy（5 种） */
+export const RETURN_POLICY_MAP = {
+  'No return policy': '不支持退货',
+  '7 days return policy': '支持 7 天退货',
+  '30 days return policy': '支持 30 天退货',
+  '60 days return policy': '支持 60 天退货',
+  '90 days return policy': '支持 90 天退货',
+}
+
+/** 库存状态 availabilityStatus（3 种） */
+export const AVAILABILITY_MAP = {
+  'In Stock': '有货',
+  'Low Stock': '库存紧张',
+  'Out of Stock': '缺货',
+}
+
+/** 商品标签 tags（138 种） */
+export const TAG_MAP = {
+  'american football': '美式橄榄球',
+  apple: '苹果',
+  'artificial plants': '仿真植物',
+  'athletic shoes': '运动鞋',
+  backpacks: '双肩包',
+  badminton: '羽毛球',
+  baking: '烘焙',
+  baseball: '棒球',
+  basketball: '篮球',
+  bathroom: '浴室',
+  beauty: '美妆',
+  beds: '床',
+  'bedside tables': '床头柜',
+  beverages: '饮料',
+  blenders: '搅拌机',
+  'body lotion': '身体乳',
+  'body wash': '沐浴露',
+  'camera accessories': '摄影配件',
+  'casual shoes': '休闲鞋',
+  'cat food': '猫粮',
+  chargers: '充电器',
+  clothing: '服装',
+  coffee: '咖啡',
+  'compact cars': '紧凑型车',
+  condiments: '调味品',
+  'cooking essentials': '烹饪必备',
+  cooktops: '灶具',
+  cookware: '炊具',
+  corsets: '束腰',
+  cricket: '板球',
+  cups: '杯子',
+  cutlery: '刀具',
+  'cutting boards': '砧板',
+  dairy: '乳制品',
+  'designer bags': '设计师包款',
+  desserts: '甜品',
+  dinnerware: '碗盘餐具',
+  'dog food': '狗粮',
+  dresses: '连衣裙',
+  drinkware: '饮具',
+  earrings: '耳环',
+  electronics: '电子产品',
+  eyeshadow: '眼影',
+  eyewear: '眼镜',
+  'face powder': '蜜粉',
+  'fashion accessories': '时尚配饰',
+  football: '足球',
+  footwear: '鞋履',
+  fragrances: '香水',
+  fruits: '水果',
+  furniture: '家具',
+  "girls' dresses": '女童连衣裙',
+  glasses: '玻璃杯',
+  golf: '高尔夫',
+  gowns: '礼服',
+  grains: '谷物',
+  graters: '擦丝器',
+  'hand soap': '洗手液',
+  handbags: '手提包',
+  hatchbacks: '两厢车',
+  'health supplements': '营养补充',
+  'heel shoes': '高跟鞋',
+  'home decor': '家居装饰',
+  'household essentials': '家居必备',
+  'ice cube trays': '冰格',
+  juicers: '榨汁器',
+  'kitchen appliances': '厨房电器',
+  'kitchen tools': '厨房工具',
+  laptops: '笔记本电脑',
+  'leather bags': '皮包',
+  'leather watches': '皮带手表',
+  lighting: '灯具',
+  lipstick: '口红',
+  'luxury watches': '奢华腕表',
+  mascara: '睫毛膏',
+  meat: '肉类',
+  "men's shirts": '男士衬衫',
+  "men's t-shirts": '男士 T 恤',
+  microwaves: '微波炉',
+  minivans: 'MPV',
+  motorcycles: '摩托车',
+  'nail polish': '指甲油',
+  'office chairs': '办公椅',
+  oppo: 'OPPO',
+  organization: '整理收纳',
+  'over-ear headphones': '头戴式耳机',
+  pans: '平底锅',
+  'party glasses': '派对眼镜',
+  peelers: '削皮器',
+  perfumes: '香氛',
+  'personal care': '个人护理',
+  'pet supplies': '宠物用品',
+  'phone accessories': '手机配件',
+  'photo frame': '相框',
+  'plant accessories': '园艺用品',
+  plates: '盘子',
+  pots: '锅具',
+  'power banks': '充电宝',
+  realme: '真我',
+  'samsung galaxy': '三星 Galaxy',
+  scooters: '踏板车',
+  seafood: '海鲜',
+  sedans: '轿车',
+  'selfie accessories': '自拍配件',
+  serveware: '餐盘托盘',
+  skirts: '半身裙',
+  slicers: '切片器',
+  slippers: '拖鞋',
+  'smart speakers': '智能音箱',
+  smartphones: '智能手机',
+  smartwatches: '智能手表',
+  sofas: '沙发',
+  sportbikes: '运动摩托',
+  'sports cars': '跑车',
+  'sports cleats': '运动钉鞋',
+  'sports equipment': '运动器材',
+  storage: '储物',
+  strainers: '滤网',
+  suits: '套装',
+  sunglasses: '太阳镜',
+  suvs: 'SUV',
+  swing: '秋千',
+  tablets: '平板电脑',
+  tennis: '网球',
+  tongs: '食品夹',
+  trays: '托盘',
+  turners: '锅铲',
+  utensils: '厨具',
+  vegetables: '蔬菜',
+  vehicles: '汽车',
+  vivo: 'vivo',
+  volleyball: '排球',
+  watches: '手表',
+  'wireless chargers': '无线充电器',
+  'wireless earphones': '无线耳机',
+  woks: '炒锅',
+  "women's shoes": '女鞋',
+  "women's watches": '女士手表',
+}
+
+/** 查表：有中文用中文，没有就保留原文；空值返回空字符串 */
+function translate(map, value) {
+  if (value === undefined || value === null || value === '') return ''
+  return map[value] ?? String(value)
+}
+
+export const localizeShipping = (value) => translate(SHIPPING_MAP, value)
+export const localizeWarranty = (value) => translate(WARRANTY_MAP, value)
+export const localizeReturnPolicy = (value) => translate(RETURN_POLICY_MAP, value)
+export const localizeAvailability = (value) => translate(AVAILABILITY_MAP, value)
+export const localizeTag = (value) => translate(TAG_MAP, value)

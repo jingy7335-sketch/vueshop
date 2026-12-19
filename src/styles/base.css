@@ -267,6 +267,31 @@ ol {
   object-fit: cover;
 }
 
+/* 带"撤销"按钮的提示（提示框挂在 body 下，所以样式写在全局） */
+.undo-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.undo-toast-btn {
+  padding: 2px 10px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 13px;
+  line-height: 18px;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.undo-toast-btn:hover {
+  color: #fff;
+  background: var(--color-primary);
+}
+
 /* Element Plus 消息提示：与站点统一的圆角 */
 .el-message {
   border-radius: var(--radius-lg) !important;

@@ -5,7 +5,7 @@ test.describe('模拟结算', () => {
   test('TC20 购物车为空时无法进入结算页', async ({ page }) => {
     await page.goto('/#/checkout')
     await expect(page).toHaveURL(/#\/cart$/)
-    await expect(toast(page)).toContainText('购物车是空的')
+    await expect(toast(page)).toContainText('购物车为空，先去挑选商品吧')
   })
 
   test('TC21 收货信息校验：不填直接提交显示错误', async ({ page }) => {

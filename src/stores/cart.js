@@ -8,7 +8,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { storage, STORAGE_KEYS, fullKey } from '@/utils/storage'
-import { fromCents, multiplyCents } from '@/utils/format'
+import { fromCents, multiplyCents, formatBadgeCount } from '@/utils/format'
 import { getProductName } from '@/utils/productNames'
 
 /**
@@ -38,10 +38,15 @@ export const useCartStore = defineStore('cart', () => {
   const items = ref(sanitizeCartItems(storage.get(STORAGE_KEYS.CART, [])))
 
   // ---------- getters ----------
-  /** 商品种类数（导航栏"购物车 (n)"显示的数字，与示意图一致） */
+  /** 商品种类数（清空购物车的确认文字里使用） */
   const kindCount = computed(() => items.value.length)
   /** 商品总件数（每种商品数量相加） */
   const totalCount = computed(() => items.value.reduce((sum, i) => sum + i.quantity, 0))
+  /**
+   * 顶栏"购物车 (n)"的角标：显示总件数，与购物车页"共 n 件商品"口径一致；超过 99 显示 99+
+   * （第一版按示意图显示种类数，验收时发现 1 种 26 件会显示成 (1)，和购物车页的 26 对不上，所以改成件数）
+   */
+  const badgeText = computed(() => formatBadgeCount(totalCount.value))
   /** 合计金额（分）：用整数累加，避免浮点误差 */
   const totalCents = computed(() =>
     items.value.reduce((sum, i) => sum + multiplyCents(i.price, i.quantity), 0),
@@ -111,8 +116,32 @@ export const useCartStore = defineStore('cart', () => {
     item.quantity = Math.min(qty, item.stock)
   }
 
+  /**
+   * 删除商品，返回"撤销"需要的信息：被删的商品、原来的位置 index、原来排在它后面的商品 id
+   * 购物车里没有这件商品时返回 null
+   */
   function removeItem(id) {
+    const index = items.value.findIndex((i) => i.id === Number(id))
+    if (index === -1) return null
+    const removed = { item: { ...items.value[index] }, index, nextId: items.value[index + 1]?.id }
     items.value = items.value.filter((i) => i.id !== Number(id))
+    return removed
+  }
+
+  /**
+   * 撤销删除：把商品放回原来的位置，数量不变
+   * 优先插到"原来排在它后面的那件商品"前面；那件商品也被删了，就按原来的序号放回。
+   * 这样连续删除多件再依次撤销，顺序也能还原。
+   * @returns {boolean} 是否恢复成功（这件商品已经重新加入购物车时不重复添加）
+   */
+  function restoreItem(removed) {
+    if (!removed?.item || findItem(removed.item.id)) return false
+    const anchor = items.value.findIndex((i) => i.id === removed.nextId)
+    const index = anchor !== -1 ? anchor : Math.min(removed.index, items.value.length)
+    const next = [...items.value]
+    next.splice(index, 0, { ...removed.item })
+    items.value = next
+    return true
   }
 
   function clearCart() {
@@ -136,6 +165,7 @@ export const useCartStore = defineStore('cart', () => {
     items,
     kindCount,
     totalCount,
+    badgeText,
     totalCents,
     totalPrice,
     isEmpty,
@@ -144,6 +174,7 @@ export const useCartStore = defineStore('cart', () => {
     addItem,
     updateQuantity,
     removeItem,
+    restoreItem,
     clearCart,
   }
 })

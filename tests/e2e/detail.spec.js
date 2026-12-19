@@ -32,7 +32,7 @@ test.describe('商品详情', () => {
     await page.getByRole('button', { name: '增加数量' }).click()
     await page.getByTestId('add-to-cart').click()
     await expect(toast(page)).toContainText('已加入购物车 × 2')
-    await expect(page.getByTestId('cart-count')).toHaveText('(1)')
+    await expect(page.getByTestId('cart-count')).toHaveText('(2)') // 顶栏显示总件数
   })
 
   test('TC14 购买数量不能超过库存', async ({ page }) => {

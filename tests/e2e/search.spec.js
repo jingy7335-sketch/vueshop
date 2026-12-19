@@ -9,7 +9,7 @@ test.describe('搜索与分类', () => {
     await input.press('Enter')
     await expect(page).toHaveURL(/#\/search\?q=phone/)
     await expect(page.getByRole('heading', { name: '搜索结果：phone' })).toBeVisible()
-    await expect(page.getByTestId('search-total')).toContainText('共找到 23 件商品')
+    await expect(page.getByTestId('search-total')).toHaveText('共 23 件商品')
     await expect(cards(page)).toHaveCount(23)
   })
 

@@ -55,11 +55,19 @@ export function normalizeError(error) {
   return normalized
 }
 
+let offlineNoticeShown = false
+
 // ---------- 请求拦截器 ----------
 request.interceptors.request.use((config) => {
   const app = useAppStore()
   // 强制离线模式：替换适配器，请求不会真正发出，直接读本地数据
   if (app.dataMode === DATA_MODES.OFFLINE) {
+    if (!offlineNoticeShown) {
+      offlineNoticeShown = true
+      console.info(
+        '[VueShop] 已开启离线模式：数据读取自 src/mock/*.json，图片读取自 public/mock-images/',
+      )
+    }
     config.__fromMock = true
     config.adapter = async (cfg) => (await loadMockServer()).mockAdapter(cfg)
   }
@@ -86,9 +94,10 @@ request.interceptors.response.use(
         const { resolveMock } = await loadMockServer()
         const data = await resolveMock(config)
         app.markDataSource('mock', normalizeError(error).message)
-        if (import.meta.env.DEV) {
-          console.warn(`[request] ${config.url} 请求失败，已降级为本地数据：`, error.message)
-        }
+        // 页面上只提示"当前为离线演示数据"，技术细节输出到控制台（答辩时可以打开控制台查看）
+        console.info(
+          `[VueShop] 接口 ${config.url} 请求失败（${error.message}），已改用本地数据 src/mock/products.json，图片改用 public/mock-images/`,
+        )
         return data
       } catch (mockError) {
         return Promise.reject(normalizeError(mockError))

@@ -18,6 +18,7 @@ import { useHistoryStore } from '@/stores/history'
 import CategoryTabs from '@/components/CategoryTabs.vue'
 import FilterBar from '@/components/FilterBar.vue'
 import ActiveFilters from '@/components/ActiveFilters.vue'
+import ResultCount from '@/components/ResultCount.vue'
 import ProductGrid from '@/components/ProductGrid.vue'
 import EmptyState from '@/components/EmptyState.vue'
 
@@ -147,11 +148,12 @@ function clearFilters() {
         <h1 class="page-title">
           搜索结果：<span class="keyword">{{ keyword }}</span>
         </h1>
-        <span v-if="!loading && !error" class="total" data-testid="search-total">
-          共找到 {{ total }} 件商品<template v-if="filtering"
-            >，筛选后 {{ visibleProducts.length }} 件</template
-          >
-        </span>
+        <ResultCount
+          v-if="!loading && !error"
+          data-testid="search-total"
+          :total="total"
+          :filtered="filtering ? visibleProducts.length : null"
+        />
       </header>
 
       <CategoryTabs
@@ -227,10 +229,6 @@ function clearFilters() {
 
 .keyword {
   color: var(--color-text);
-}
-
-.total {
-  color: var(--color-text-secondary);
 }
 
 .mt {

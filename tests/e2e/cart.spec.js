@@ -12,7 +12,7 @@ test.describe('购物车', () => {
     await expect(page.getByTestId('cart-total-count')).toHaveText('共 3 件商品')
     // 9.99 × 2 + 49.99 = 69.97
     await expect(page.getByTestId('cart-total-price')).toContainText('69.97')
-    await expect(page.getByTestId('cart-count')).toHaveText('(2)')
+    await expect(page.getByTestId('cart-count')).toHaveText('(3)') // 顶栏显示总件数
   })
 
   test('TC17 修改数量后合计实时更新，刷新页面后仍然保留', async ({ page }) => {
@@ -42,7 +42,7 @@ test.describe('购物车', () => {
     await row.getByRole('button', { name: '减少数量' }).click()
     await dialog.getByRole('button', { name: '确定' }).click()
     await expect(page.getByTestId('cart-row-6')).toHaveCount(0)
-    await expect(page.getByTestId('cart-count')).toHaveText('(1)')
+    await expect(page.getByTestId('cart-count')).toHaveText('(2)')
   })
 
   test('TC19 删除商品与清空购物车', async ({ page }) => {

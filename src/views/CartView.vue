@@ -24,25 +24,33 @@ function changeQuantity(item, qty) {
   cart.updateQuantity(item.id, qty)
 }
 
-/** 数量减到 0 时的二次确认 */
+/**
+ * 删除商品：删除后弹出"已删除「xxx」  撤销"，5 秒内可以撤销，
+ * 撤销后商品回到原来的位置、数量不变（位置信息由 cart.removeItem 返回）
+ */
+function removeWithUndo(item) {
+  const removed = cart.removeItem(item.id)
+  if (!removed) return
+  toast.undoable(`已删除「${item.title}」`, () => {
+    if (cart.restoreItem(removed)) toast.success('已撤销删除')
+  })
+}
+
+/** 数量减到 0 时先二次确认，确认后同样可以撤销 */
 async function confirmRemove(item) {
   const ok = await confirmDialog(
     `商品数量已经是 1 件，确定要把「${item.title}」从购物车中删除吗？`,
     '删除商品',
   )
-  if (ok) {
-    cart.removeItem(item.id)
-    toast.success('已从购物车删除')
-  }
+  if (ok) removeWithUndo(item)
 }
 
-function removeItem(item) {
-  cart.removeItem(item.id)
-  toast.success(`已删除「${item.title}」`)
-}
-
+/** 清空购物车：用 Element Plus 的 MessageBox 确认（不用浏览器自带的 window.confirm，样式统一） */
 async function clearAll() {
-  const ok = await confirmDialog(`确定要清空购物车中的 ${cart.kindCount} 种商品吗？`, '清空购物车')
+  const ok = await confirmDialog(
+    `确定要清空购物车吗？共 ${cart.kindCount} 种、${cart.totalCount} 件商品，清空后无法撤销。`,
+    '清空购物车',
+  )
   if (ok) {
     cart.clearCart()
     toast.success('购物车已清空')
@@ -102,7 +110,7 @@ const subtotal = (item) => fromCents(multiplyCents(item.price, item.quantity))
             />
           </div>
 
-          <button type="button" class="row-delete" @click="removeItem(item)">删除</button>
+          <button type="button" class="row-delete" @click="removeWithUndo(item)">删除</button>
         </li>
       </TransitionGroup>
 

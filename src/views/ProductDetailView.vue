@@ -19,6 +19,13 @@ import { getPreview, heroName } from '@/composables/useProductHero'
 import { getCategoryName } from '@/utils/categoryMap'
 import { formatDate, formatRating } from '@/utils/format'
 import { toast } from '@/utils/feedback'
+import {
+  localizeShipping,
+  localizeWarranty,
+  localizeReturnPolicy,
+  localizeAvailability,
+  localizeTag,
+} from '@/utils/productText'
 import Breadcrumb from '@/components/Breadcrumb.vue'
 import ProductImage from '@/components/ProductImage.vue'
 import PriceText from '@/components/PriceText.vue'
@@ -99,6 +106,20 @@ const inCart = computed(() => (display.value ? cart.getQuantity(display.value.id
 const remaining = computed(() => Math.max(0, stock.value - inCart.value))
 const soldOut = computed(() => stock.value === 0)
 
+/**
+ * 库存状态：完整详情返回后用接口的 availabilityStatus（In Stock / Low Stock / Out of Stock）翻译成中文；
+ * 还在用预览数据时，按库存数量临时判断
+ */
+const availability = computed(() => {
+  const status = full.value?.availabilityStatus
+  if (status) return localizeAvailability(status)
+  if (soldOut.value) return '缺货'
+  return stock.value < 10 ? '库存紧张' : '有货'
+})
+const stockText = computed(() =>
+  soldOut.value ? availability.value : `${availability.value} · 库存 ${stock.value} 件`,
+)
+
 // 剩余可买数量变少时（例如刚加入了购物车），把选择的数量修正到合法范围
 watch(remaining, (r) => {
   if (quantity.value > r) quantity.value = Math.max(1, r)
@@ -134,14 +155,13 @@ const specs = computed(() => {
   return [
     ['品牌', p.brand],
     ['商品编号', p.sku],
-    ['重量', p.weight ? `${p.weight} g` : ''],
+    // DummyJSON 只返回数值、不返回单位，这里如实只显示数值，表格下方另有说明
+    ['重量', p.weight ?? ''],
     [
-      '尺寸',
-      p.dimensions
-        ? `${p.dimensions.width} × ${p.dimensions.height} × ${p.dimensions.depth} cm`
-        : '',
+      '尺寸（宽 × 高 × 深）',
+      p.dimensions ? `${p.dimensions.width} × ${p.dimensions.height} × ${p.dimensions.depth}` : '',
     ],
-    ['标签', p.tags?.join(' / ')],
+    ['标签', p.tags?.map(localizeTag).join(' / ')],
   ].filter(([, v]) => v)
 })
 </script>
@@ -208,7 +228,12 @@ const specs = computed(() => {
               @click="activeImage = i"
               @mouseenter="activeImage = i"
             >
-              <ProductImage :src="img" :alt="`${display.title} ${i + 1}`" :icon-size="18" />
+              <ProductImage
+                :src="img"
+                :alt="`${display.title} ${i + 1}`"
+                :icon-size="18"
+                :lazy="false"
+              />
             </button>
           </div>
         </div>
@@ -222,7 +247,10 @@ const specs = computed(() => {
               {{ display.titleEn }}
             </p>
           </div>
-          <p v-if="full" class="desc">{{ full.description }}</p>
+          <div v-if="full" class="desc-block">
+            <p class="desc-label">商品描述<span class="lang-note">（英文原文）</span></p>
+            <p class="desc">{{ full.description }}</p>
+          </div>
           <div v-else class="desc-skeleton">
             <Skeleton width="92%" height="16px" />
             <Skeleton width="64%" height="16px" />
@@ -235,11 +263,10 @@ const specs = computed(() => {
             </span>
             <span
               class="stat"
-              :class="{ low: stock > 0 && stock < 10, out: soldOut }"
+              :class="{ low: availability === '库存紧张', out: soldOut }"
               data-testid="detail-stock"
             >
-              {{ soldOut ? '已售罄' : `库存 ${stock} 件` }}
-              <small v-if="stock > 0 && stock < 10">（库存紧张）</small>
+              {{ stockText }}
             </span>
             <span v-if="display.brand" class="stat brand">{{ display.brand }}</span>
           </div>
@@ -276,13 +303,13 @@ const specs = computed(() => {
 
           <ul v-if="full" class="services">
             <li v-if="full.shippingInformation">
-              <AppIcon name="truck" :size="16" /> {{ full.shippingInformation }}
+              <AppIcon name="truck" :size="16" /> {{ localizeShipping(full.shippingInformation) }}
             </li>
             <li v-if="full.warrantyInformation">
-              <AppIcon name="shield" :size="16" /> {{ full.warrantyInformation }}
+              <AppIcon name="shield" :size="16" /> {{ localizeWarranty(full.warrantyInformation) }}
             </li>
             <li v-if="full.returnPolicy">
-              <AppIcon name="rotate-ccw" :size="16" /> {{ full.returnPolicy }}
+              <AppIcon name="rotate-ccw" :size="16" /> {{ localizeReturnPolicy(full.returnPolicy) }}
             </li>
           </ul>
         </div>
@@ -298,10 +325,13 @@ const specs = computed(() => {
               <dd>{{ v }}</dd>
             </template>
           </dl>
+          <p class="specs-note">参数为接口原始数值，接口未提供单位</p>
         </section>
 
         <section class="card panel">
-          <h2 class="panel-title">用户评价（{{ full.reviews?.length || 0 }}）</h2>
+          <h2 class="panel-title">
+            用户评价 {{ full.reviews?.length || 0 }} 条<span class="lang-note">（英文原文）</span>
+          </h2>
           <ul v-if="full.reviews?.length" class="reviews">
             <li v-for="(r, i) in full.reviews" :key="i" class="review">
               <div class="review-head">
@@ -366,6 +396,25 @@ const specs = computed(() => {
 .main-image :deep(img),
 .main-image :deep(.placeholder) {
   padding: 28px;
+}
+
+.desc-label {
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.lang-note {
+  margin-left: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-placeholder);
+}
+
+.specs-note {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--color-text-placeholder);
 }
 
 .desc-skeleton {
@@ -548,8 +597,8 @@ const specs = computed(() => {
 
 .specs {
   display: grid;
-  grid-template-columns: 96px 1fr;
-  gap: 10px 12px;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 20px;
   margin: 0;
   font-size: 14px;
 }

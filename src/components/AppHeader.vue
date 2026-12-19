@@ -7,6 +7,7 @@ import { ref, watch, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useCartStore } from '@/stores/cart'
 import { useFavoritesStore } from '@/stores/favorites'
+import { formatBadgeCount } from '@/utils/format'
 import SearchBox from './SearchBox.vue'
 import AppIcon from './AppIcon.vue'
 
@@ -58,11 +59,11 @@ const favoriteActive = computed(() => route.path === '/favorites')
           <span
             v-if="item.isCart"
             class="cart-count"
-            :class="{ bump, 'has-items': cart.kindCount > 0 }"
+            :class="{ bump, 'has-items': cart.totalCount > 0 }"
             data-testid="cart-count"
             @animationend="bump = false"
           >
-            ({{ cart.kindCount }})
+            ({{ cart.badgeText }})
           </span>
         </RouterLink>
       </nav>
@@ -78,7 +79,7 @@ const favoriteActive = computed(() => route.path === '/favorites')
         >
           <AppIcon name="heart" :size="20" :filled="favoriteActive" />
           <span v-if="favorites.count" class="fav-badge">{{
-            favorites.count > 99 ? '99+' : favorites.count
+            formatBadgeCount(favorites.count)
           }}</span>
         </RouterLink>
       </div>

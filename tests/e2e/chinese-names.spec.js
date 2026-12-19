@@ -22,7 +22,7 @@ test.describe('商品中文名', () => {
 
   test('TC45 中文关键词搜索：按中文名和中文分类名匹配', async ({ page }) => {
     await page.goto('/#/search?q=手机')
-    await expect(page.getByTestId('search-total')).toContainText('共找到 30 件商品')
+    await expect(page.getByTestId('search-total')).toHaveText('共 30 件商品')
     await expect(cards(page)).toHaveCount(30)
 
     // 搜索联想：输入中文品牌名

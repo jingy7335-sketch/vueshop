@@ -5,7 +5,14 @@ import prettierConfig from 'eslint-config-prettier/flat'
 
 export default [
   {
-    ignores: ['dist/**', 'coverage/**', 'playwright-report/**', 'test-results/**', 'src/mock/**'],
+    ignores: [
+      'dist/**',
+      'coverage/**',
+      'playwright-report/**',
+      'playwright-report-live/**',
+      'test-results/**',
+      'src/mock/**',
+    ],
   },
   js.configs.recommended,
   ...pluginVue.configs['flat/recommended'],

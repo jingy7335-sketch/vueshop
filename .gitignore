@@ -6,6 +6,7 @@ coverage/
 
 # Playwright 输出
 playwright-report/
+playwright-report-live/
 test-results/
 blob-report/
 

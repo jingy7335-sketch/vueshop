@@ -7,7 +7,8 @@ test.describe('首页与商品列表', () => {
     await expect(page.getByRole('heading', { name: '发现你喜欢的好物' })).toBeVisible()
     await expect(cards(page)).toHaveCount(12)
     const first = cards(page).first()
-    await expect(first.locator('img')).toHaveAttribute('src', /cdn\.dummyjson\.com/)
+    // 第三轮起：本站有镜像的图片优先用本站地址（utils/image.js）
+    await expect(first.locator('img')).toHaveAttribute('src', /\/mock-images\/product-images\//)
     await expect(first.locator('.title')).not.toBeEmpty()
     await expect(first.locator('.meta')).toContainText('评分')
     await expect(first.locator('.price-text')).toContainText('¥')

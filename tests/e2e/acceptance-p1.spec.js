@@ -5,28 +5,34 @@ import { test, expect } from '@playwright/test'
 import { cards, seedStorage, sampleCart } from './helpers'
 
 test.describe('P1 首页', () => {
-  test('TC57 高分好物区块：按评分取 6 件、单行展示、链接到全部商品；分类标签叫"全部"', async ({
+  test('TC57 高分好物区块：6 件来自 6 个不同分类、单行展示、链接到全部商品；分类标签叫"全部"', async ({
     page,
   }) => {
-    const req = page.waitForRequest(
-      (r) =>
-        r.url().includes('/products?') &&
-        r.url().includes('sortBy=rating') &&
-        r.url().includes('order=desc') &&
-        r.url().includes('limit=6'),
-    )
+    // 第三轮：一次取全部商品的精简字段，在前端按分类选品（规则见 utils/pickTopByCategory.js）
+    const res = page.waitForResponse((r) => {
+      const url = new URL(r.url())
+      return (
+        url.pathname === '/products' &&
+        url.searchParams.get('limit') === '0' &&
+        url.searchParams.get('select') === 'id,title,price,rating,thumbnail,category,stock'
+      )
+    })
     await page.goto('/')
-    await req
+    const all = (await (await res).json()).products
     const section = page.getByTestId('top-rated')
+    await expect(section).toContainText('各分类评分最高的好物')
     const compactCards = section.locator('.product-card.is-compact')
     await expect(compactCards).toHaveCount(6)
     // 单行：6 张卡片的顶部位置相同（用 offsetTop，不受卡片入场动画的位移影响）
     const tops = await compactCards.evaluateAll((list) => list.map((el) => el.offsetTop))
     expect(new Set(tops).size).toBe(1)
-    // 评分从高到低
-    const ratings = (await section.locator('.meta').allInnerTexts()).map((t) =>
-      Number(t.match(/[\d.]+/)[0]),
+    // 6 件来自 6 个不同分类，且评分从高到低
+    const ids = await compactCards.evaluateAll((list) =>
+      list.map((el) => Number(el.dataset.testid.replace('product-', ''))),
     )
+    const picked = ids.map((id) => all.find((p) => p.id === id))
+    expect(new Set(picked.map((p) => p.category)).size).toBe(6)
+    const ratings = picked.map((p) => p.rating)
     expect(ratings).toEqual([...ratings].sort((a, b) => b - a))
 
     await expect(page.locator('.banner')).toContainText('件在售商品')

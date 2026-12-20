@@ -2,14 +2,15 @@
 /**
  * 统一的商品图片组件 —— 全站所有商品图片都用它（卡片、详情大图与缩略图、搜索联想、购物车、结算页）
  *
- * - 地址：交给 utils/image.js 的 resolveImageUrl 决定用 CDN 还是本地图片（离线 / 降级时用本地）；
+ * - 地址：utils/image.js 的 imageCandidates 给出"依次尝试"的地址列表
+ *   （本站有镜像就先用本站地址，没有才用 CDN，CDN 失败再换本站缩略图）；
  * - 加载中：骨架屏闪烁；有 placeholder（已缓存的缩略图）时先显示它（LQIP，先模糊后清晰）；
- * - 加载失败：CDN 图片先自动改试本地图片，仍然失败才显示"图片暂不可用"占位，
+ * - 加载失败：自动换下一个地址再试，全部失败才显示"图片暂不可用"占位，
  *   失败时 <img> 会被移除，所以不会出现浏览器默认的破图图标；
  * - lazy：列表卡片懒加载；首屏大图、详情页缩略图传 :lazy="false"（loading="eager"）。
  */
 import { computed, ref, watch } from 'vue'
-import { resolveImageUrl, toLocalImageUrl } from '@/utils/image'
+import { imageCandidates, resolveImageUrl } from '@/utils/image'
 import AppIcon from './AppIcon.vue'
 
 const props = defineProps({
@@ -22,26 +23,34 @@ const props = defineProps({
 
 // loading → loaded / error
 const status = ref('loading')
-// 第一次失败后改用的本地地址；为空表示还没有切换
-const fallbackSrc = ref('')
+// 正在尝试第几个地址
+const attempt = ref(0)
+// 最近一次加载成功的地址
+let loadedSrc = ''
 
-const primarySrc = computed(() => resolveImageUrl(props.src))
-const currentSrc = computed(() => fallbackSrc.value || primarySrc.value)
+const candidates = computed(() => imageCandidates(props.src))
+const currentSrc = computed(() => candidates.value[attempt.value] || '')
 
+// 首选地址变了（换了一件商品，或数据源切换），从第一个地址重新开始。
+// 如果新的首选地址就是正在显示的那张图，<img> 不会重新加载，直接保持"已加载"。
 watch(
-  primarySrc,
-  (src) => {
-    fallbackSrc.value = ''
-    status.value = src ? 'loading' : 'error'
+  () => candidates.value[0] || '',
+  (first) => {
+    attempt.value = 0
+    status.value = !first ? 'error' : first === loadedSrc ? 'loaded' : 'loading'
   },
   { immediate: true },
 )
 
+function onLoad() {
+  loadedSrc = currentSrc.value
+  status.value = 'loaded'
+}
+
+// 当前地址加载失败（CDN 访问不到、断网）：还有备用地址就换下一个，都失败才显示占位
 function onError() {
-  const local = toLocalImageUrl(props.src)
-  // CDN 图片加载失败（断网 / CDN 被墙）：还没试过本地图片就换成本地图片再试一次
-  if (!fallbackSrc.value && local !== currentSrc.value) {
-    fallbackSrc.value = local
+  if (attempt.value < candidates.value.length - 1) {
+    attempt.value++
     status.value = 'loading'
     return
   }
@@ -62,7 +71,7 @@ const lqipStyle = computed(() =>
       :alt="alt"
       :loading="lazy ? 'lazy' : 'eager'"
       decoding="async"
-      @load="status = 'loaded'"
+      @load="onLoad"
       @error="onError"
     />
     <div

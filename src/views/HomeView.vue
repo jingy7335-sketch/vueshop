@@ -7,7 +7,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { getProducts, getProductsByCategory } from '@/api/product'
+import { getProducts, getProductsByCategory, getTopRatedByCategory } from '@/api/product'
 import { useProducts } from '@/composables/useProducts'
 import { useCategories } from '@/composables/useCategories'
 import { useViewRoute } from '@/composables/useViewRoute'
@@ -57,7 +57,8 @@ watch(total, (t) => {
 })
 
 /**
- * 高分好物：GET /products?sortBy=rating&order=desc&limit=6，按评分从高到低取 6 件
+ * 高分好物：GET /products?limit=0&select=...，取回全部商品的精简字段后，
+ * 每个分类选评分最高的 1 件，再取评分最高的 6 件（6 件来自 6 个不同分类，见 utils/pickTopByCategory.js）
  * 它返回的 total 就是全部商品数，顺便用来显示横幅上的"在售商品"数量
  * （直接打开带分类的首页时，下面的商品列表拿到的是分类的 total，不能用）
  */
@@ -66,7 +67,7 @@ const {
   loading: topLoading,
   error: topError,
   run: loadTopRated,
-} = useAsync(() => getProducts({ limit: 6, sortBy: 'rating', order: 'desc' }))
+} = useAsync(() => getTopRatedByCategory(6))
 loadTopRated().then((res) => {
   if (res?.total) catalogTotal.value ??= res.total
 })
@@ -108,7 +109,7 @@ const loadMoreError = computed(() => error.value && products.value.length > 0)
     <section class="top-rated" aria-labelledby="top-rated-title" data-testid="top-rated">
       <header class="section-head">
         <h2 id="top-rated-title" class="section-title">
-          高分好物<small>评分最高的 6 件商品</small>
+          高分好物<small>各分类评分最高的好物</small>
         </h2>
         <RouterLink to="/products?sort=rating-desc" class="section-link">
           查看全部商品 <AppIcon name="chevron-right" :size="16" />

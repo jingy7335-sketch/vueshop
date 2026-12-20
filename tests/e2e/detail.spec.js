@@ -8,7 +8,10 @@ test.describe('商品详情', () => {
     await req
     await expect(page.getByTestId('detail-title')).toHaveText('Calvin Klein CK One 香水')
     const card = page.locator('.detail-card')
-    await expect(card.locator('.main-image img')).toHaveAttribute('src', /cdn\.dummyjson\.com/)
+    await expect(card.locator('.main-image img')).toHaveAttribute(
+      'src',
+      /\/mock-images\/product-images\//,
+    )
     await expect(card.locator('.desc')).not.toBeEmpty()
     await expect(card.locator('.price-text')).toContainText('49.99')
     await expect(card).toContainText('评分')

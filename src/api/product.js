@@ -8,6 +8,7 @@
  */
 import request from './request'
 import { localizeProduct, isChineseKeyword, matchChineseKeyword } from '@/utils/productNames'
+import { pickTopByCategory } from '@/utils/pickTopByCategory'
 
 /**
  * 列表页只需要这些字段，用 select 参数让服务器少返回 reviews、dimensions 等大字段，
@@ -86,6 +87,22 @@ export function searchProducts(
       signal,
     })
     .then(localizeList)
+}
+
+/** 首页"高分好物"只需要这几个字段 */
+export const TOP_PICK_FIELDS = 'id,title,price,rating,thumbnail,category,stock'
+
+/**
+ * 高分好物  GET /products?limit=0&select=id,title,price,rating,thumbnail,category,stock
+ * 一次取回全部 194 件商品的精简字段（约 40KB），在前端按分类挑出评分最高的 count 件
+ * （规则见 utils/pickTopByCategory.js）。离线模式下 mockServer 按同样的参数返回本地数据，结果一致。
+ * 返回 { products, total }：total 是全部商品数，首页横幅用它显示"在售商品"数量
+ */
+export function getTopRatedByCategory(count = 6) {
+  return request
+    .get('/products', { params: { limit: 0, select: TOP_PICK_FIELDS } })
+    .then(localizeList)
+    .then((res) => ({ products: pickTopByCategory(res.products, count), total: res.total }))
 }
 
 /** ③ 分类列表  GET /products/categories → [{ slug, name, url }] */

@@ -27,6 +27,12 @@ const props = defineProps({
 
 const cart = useCartStore()
 const categoryName = computed(() => getCategoryName(props.product.category))
+/** 鼠标悬停提示：完整中文名（英文原名）。标题最多显示 2 行，超出部分是省略号，靠它看全名 */
+const fullTitle = computed(() =>
+  props.product.titleEn
+    ? `${props.product.title}（${props.product.titleEn}）`
+    : props.product.title,
+)
 const soldOut = computed(() => props.product.stock === 0)
 /** 库存紧张：1 ~ 9 件时在图片角上提示 */
 const lowStock = computed(() => props.product.stock > 0 && props.product.stock < 10)
@@ -57,6 +63,7 @@ function quickAdd() {
       :to="`/product/${product.id}`"
       class="card-link"
       :aria-label="product.title"
+      :title="fullTitle"
       @click="rememberProduct(product)"
     />
 
@@ -72,11 +79,8 @@ function quickAdd() {
     </div>
 
     <div class="info">
-      <!-- 鼠标悬停时提示英文原名 -->
-      <h3
-        class="title"
-        :title="product.titleEn ? `${product.title}（${product.titleEn}）` : product.title"
-      >
+      <!-- 标题最多 2 行，超出显示省略号。整张卡片被 .card-link 覆盖，悬停提示的 title 也加在链接上 -->
+      <h3 class="title" :title="fullTitle">
         {{ product.title }}
       </h3>
       <p class="meta">

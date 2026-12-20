@@ -11,3 +11,6 @@ export const LOCAL_IMAGE_DIR = 'mock-images'
 
 /** 每件商品下载详情页多图的前几张（缩略图全部下载）；离线数据也只返回这几张 */
 export const LOCAL_IMAGES_PER_PRODUCT = 2
+
+/** 镜像清单文件名（放在 public/mock-images/ 下，由下载脚本生成） */
+export const MANIFEST_FILE = 'manifest.json'

@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest'
 import { pickTopByCategory, compareByRatingThenPrice } from '@/utils/pickTopByCategory'
 import { resolveMock, mockOptions } from '@/api/mockServer'
-import { TOP_PICK_FIELDS } from '@/api/product'
+import { TOP_PICK_FIELDS, TOP_PICK_EXCLUDED_CATEGORIES } from '@/api/product'
 
 let nextId = 1
 const item = (category, rating, price) => ({
@@ -73,6 +73,18 @@ describe('pickTopByCategory 高分好物选品', () => {
     expect(pickTopByCategory(undefined)).toEqual([])
   })
 
+  it('excludeCategories 里的分类不参与挑选，由下一个分类的代表补上', () => {
+    const picks = pickTopByCategory(sample, 6, { excludeCategories: ['groceries'] })
+    expect(picks.map((p) => p.category)).toEqual([
+      'beauty',
+      'laptops',
+      'smartphones',
+      'furniture',
+      'fragrances',
+      'tops',
+    ])
+  })
+
   it('离线数据（mockServer 按同样参数返回全部商品）也能选出 6 个不同分类的代表', async () => {
     mockOptions.latency = 0
     const res = await resolveMock({
@@ -83,9 +95,14 @@ describe('pickTopByCategory 高分好物选品', () => {
     expect(res.products).toHaveLength(194)
     expect(Object.keys(res.products[0]).sort()).toEqual(TOP_PICK_FIELDS.split(',').sort())
 
-    const picks = pickTopByCategory(res.products)
+    const picks = pickTopByCategory(res.products, 6, {
+      excludeCategories: TOP_PICK_EXCLUDED_CATEGORIES,
+    })
     expect(picks).toHaveLength(6)
     expect(new Set(picks.map((p) => p.category)).size).toBe(6)
+    expect(picks.some((p) => p.category === 'groceries')).toBe(false) // 不再出现饮用水 ¥0.99
+    // 首页实际展示的 6 件：音箱、笔记本、手表、饭盒、女包、女鞋
+    expect(picks.map((p) => p.id)).toEqual([99, 80, 95, 65, 173, 186])
     // 每件都是本分类里"评分最高、同分价格最高"的那件
     for (const pick of picks) {
       const sameCategory = res.products.filter((p) => p.category === pick.category)

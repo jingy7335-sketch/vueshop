@@ -32,6 +32,7 @@ test.describe('P1 首页', () => {
     )
     const picked = ids.map((id) => all.find((p) => p.id === id))
     expect(new Set(picked.map((p) => p.category)).size).toBe(6)
+    expect(picked.some((p) => p.category === 'groceries')).toBe(false) // 生鲜食品不参与
     const ratings = picked.map((p) => p.rating)
     expect(ratings).toEqual([...ratings].sort((a, b) => b - a))
 

@@ -80,7 +80,7 @@ describe('购物车 Store', () => {
     const cart = useCartStore()
     cart.addItem(phone, 3) // 19.99 × 3
     cart.addItem(sticker, 3) // 0.1 × 3
-    // 直接用浮点数计算会得到 60.27000000000001 这类结果
+    // 直接用浮点数计算会得到 60.269999999999996，不等于 60.27
     expect(19.99 * 3 + 0.1 * 3).not.toBe(60.27)
     expect(cart.totalCents).toBe(6027)
     expect(cart.totalPrice).toBe(60.27)
